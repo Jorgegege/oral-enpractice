@@ -371,9 +371,42 @@ nav.tabbar{
 .stack-over .so-grid div{background:var(--bg-soft);border-radius:10px;padding:9px 4px;}
 .stack-over .so-grid b{display:block;font-family:var(--font-en);font-size:17px;color:var(--ink);}
 .stack-over .so-grid span{font-size:11px;color:var(--ink-3);}
-.stack-over .so-btns{display:flex;gap:9px;justify-content:center;}
+.stack-over .so-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
 .stack-over .so-btns .ghost{background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line);}
-@media(max-width:400px){.sk-card{font-size:11.5px}.sk-card.en{font-size:12.5px}.ss-cell{font-size:9.5px}.ss-cell.filled{font-size:9px}}
+.stack-over{position:relative;}
+.stack-over .so-close{position:absolute;top:10px;right:12px;border:none;background:transparent;color:var(--ink-3);font-size:18px;cursor:pointer;}
+.so-stars{font-size:33px;letter-spacing:5px;color:var(--warn);line-height:1.2;margin:4px 0 2px;}
+.so-stars .dim{color:var(--line);}
+/* 通关地图 */
+.stack-levels{max-width:520px;margin:0 auto;}
+.sl-head{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;text-align:left;box-shadow:var(--shadow);}
+.sl-head .sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.sl-head .sl-h b{font-size:16px;color:var(--primary-deep);}
+.sl-head .sl-h span{font-size:12px;color:var(--ink-3);}
+.sl-head .sl-h span b{font-size:13px;color:var(--warn);}
+.sl-bar{height:7px;border-radius:9px;background:var(--bg-soft);overflow:hidden;margin-top:10px;}
+.sl-bar i{display:block;height:100%;border-radius:9px;background:var(--warn);}
+.sl-chapters{display:flex;gap:7px;margin:13px 0 11px;}
+.sl-chapters button{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:12px;padding:9px 4px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font-sans);line-height:1.35;}
+.sl-chapters button small{display:block;font-size:10px;font-weight:500;color:var(--ink-3);margin-top:2px;}
+.sl-chapters button.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+.sl-chapters button.on small{color:rgba(255,255,255,.8);}
+.sl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sl-lv{position:relative;aspect-ratio:1/1.18;min-width:0;border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:var(--font-sans);padding:3px 2px;box-shadow:var(--shadow);}
+.sl-lv .sl-num{font-family:var(--font-en);font-size:19px;font-weight:800;color:var(--primary-deep);line-height:1.1;}
+.sl-lv .sl-name{font-size:10.5px;color:var(--ink-2);white-space:nowrap;}
+.sl-lv .sl-stars{font-size:11px;color:var(--warn);letter-spacing:1px;line-height:1.1;}
+.sl-lv .sl-meta{font-size:9px;color:var(--ink-3);}
+.sl-lv.done{border-color:var(--warn);background:var(--warn-soft);}
+.sl-lv.next{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft);}
+.sl-lv.next::after{content:'GO';position:absolute;top:-6px;right:-4px;background:var(--primary);color:#fff;font-size:8px;font-weight:800;border-radius:8px;padding:1px 5px;}
+.sl-lv.locked{opacity:.48;background:var(--bg-soft);cursor:not-allowed;box-shadow:none;}
+.sl-lv.locked .sl-num,.sl-lv.locked .sl-name{color:var(--ink-3);}
+.sl-lv.locked .sl-stars{color:var(--line);}
+.sl-tip{margin-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.7;text-align:center;}
+.stack-level-tag{max-width:430px;margin:0 auto 9px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--primary-deep);font-weight:700;}
+.stack-level-tag span{font-size:11px;color:var(--ink-3);font-weight:500;}
+@media(max-width:400px){.sk-card{font-size:11.5px}.sk-card.en{font-size:12.5px}.ss-cell{font-size:9.5px}.ss-cell.filled{font-size:9px}.sl-grid{gap:6px}.sl-lv{border-radius:10px}.sl-lv .sl-num{font-size:16px}.sl-lv .sl-name{font-size:9px}.sl-lv .sl-meta{font-size:8px}.sl-head{padding:12px}}
 
 .ctl-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
 .ctl{flex:1;min-width:120px;border:none;border-radius:var(--radius-sm);padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);color:#fff;background:var(--primary);display:flex;align-items:center;justify-content:center;gap:7px;}
@@ -728,7 +761,10 @@ const store = {
   learnCursor:null, // {date, ids, index} 今日队列的最近学习位置，用于续学
   matchBest:0,      // 单词速配历史最高分
   stackBest:0,      // 单词消消乐历史最高分
+  stackLevels:{},   // 单词消消乐闯关：{关卡号:{stars,score,secs,ts}}
+  stackUnlocked:1,  // 单词消消乐已解锁到第几关
 };
+const STACK_TOTAL_LEVELS=30;
 function loadStore(){
   try{
     const raw=localStorage.getItem(LS_KEY);
@@ -737,6 +773,12 @@ function loadStore(){
     if(!store.settings.neuralMigrated){
       store.settings.neuralTier='hq'; store.settings.neuralMigrated=true;
     }
+    // 闯关存档兼容：旧版只有最高分，按第 1 关起步；已有星级则据最高通关关数校正解锁进度
+    if(!store.stackLevels || typeof store.stackLevels!=='object') store.stackLevels={};
+    const maxCleared=Object.keys(store.stackLevels).reduce((m,k)=>{
+      const r=store.stackLevels[k]; return (r&&r.stars)?Math.max(m,Number(k)||0):m;
+    },0);
+    store.stackUnlocked=Math.max(1,Math.min(STACK_TOTAL_LEVELS,Math.max(Number(store.stackUnlocked)||1,maxCleared+1)));
   }catch(e){ console.warn('store 读取失败', e); }
 }
 function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }
@@ -1385,13 +1427,43 @@ function openMatchGame(){
 // ============ 单词消消乐：抓大鹅式层叠三消 ============
 // 玩法：多层卡片堆叠，上层遮住下层，只能点「最上层无遮挡」的卡；点中的卡进底部暂存栏（7 格）；
 // 凑齐同一个词的 3 张卡（英文/中文混搭）即消除；暂存栏塞满且无法消除则失败，清空全部卡通关。
-const STACK={ cards:[], slot:[], pool:[], level:9, score:0, combo:0, maxCombo:0, cleared:0, total:0,
+const STACK={ cards:[], slot:[], pool:[], levelIdx:1, cfg:null, level:'easy', score:0, combo:0, maxCombo:0, cleared:0, total:0,
   shuffleLeft:2, undoLeft:2, running:false, lock:false, startTs:0, timer:null, lastTaken:null };
-const STACK_LEVELS={ easy:{n:6,layers:3,label:'轻松',sub:'6 词 · 18 张'}, mid:{n:9,layers:4,label:'标准',sub:'9 词 · 27 张'}, hard:{n:12,layers:5,label:'挑战',sub:'12 词 · 36 张'} };
+// 30 关闯关地图：三章各 10 关，章内词数/层数递增；星级按用时评定，通关后解锁下一关
+const STACK_CHAPTERS=[
+  {k:'easy', name:'新手村', icon:'🌱', sub:'6 词起 · 18 张', baseN:6, baseL:3},
+  {k:'mid',  name:'进阶林', icon:'🌿', sub:'9 词起 · 27 张', baseN:9, baseL:4},
+  {k:'hard', name:'挑战峰', icon:'🔥', sub:'12 词起 · 36 张', baseN:12, baseL:5},
+];
+const STACK_NAMES=[
+  ['初见','试翼','晨光','小径','微风','溪流','花田','竹林','薄雾','启程'],
+  ['探路','攀岩','密林','回声','拾贝','观星','逐浪','穿云','寻踪','远行'],
+  ['登峰','烈日','峡谷','迷雾','急流','峭壁','风暴','孤舟','极光','巅峰']
+];
+function stackLevelCfg(idx){
+  idx=Math.max(1,Math.min(STACK_TOTAL_LEVELS,Number(idx)||1));
+  const ch=idx<=10?0:(idx<=20?1:2), local=idx-ch*10, c=STACK_CHAPTERS[ch];
+  const n=c.baseN+Math.min(2,Math.floor((local-1)/4));
+  const layers=Math.min(6,c.baseL+(local>=8?1:0));
+  return {idx,chapter:ch,local,n,layers,
+    par:Math.round(25+n*7+layers*5),
+    shuffle:idx<=10?2:1, undo:idx<=20?2:1,
+    name:STACK_NAMES[ch][local-1], chapterName:c.name, icon:c.icon};
+}
+function stackProgress(){
+  const rec=store.stackLevels||{};
+  const cleared=Object.keys(rec).filter(k=>rec[k]&&rec[k].stars>0).length;
+  const stars=Object.keys(rec).reduce((s,k)=>s+(Number(rec[k]&&rec[k].stars)||0),0);
+  return {cleared,stars,next:Math.max(1,Math.min(STACK_TOTAL_LEVELS,Number(store.stackUnlocked)||1))};
+}
+function stackStars(secs,par){ return secs<=par*0.6?3:(secs<=par?2:1); }
 function stackShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 // 生成牌堆：每词 3 张（1 英 + 2 中 或 2 英 + 1 中，随机），分多层网格堆叠，上层整体偏移遮住下层
 function buildStackDeck(level){
-  const cfg=STACK_LEVELS[level]||STACK_LEVELS.mid;
+  let cfg;
+  if(typeof level==='number') cfg=stackLevelCfg(level);
+  else if(level&&typeof level==='object') cfg=level;
+  else cfg=stackLevelCfg(({easy:1,mid:11,hard:21}[level])||1);
   const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
   if(pool.length<3) return [];
   const cards=[]; let id=0;
@@ -1506,43 +1578,63 @@ function stackReshuffle(){
 function stackSetup(){
   const root=$('#stackRoot'); if(!root) return;
   STACK.running=false;
+  const prog=stackProgress();
+  if(STACK.tab===undefined||STACK.tab===null) STACK.tab=Math.min(STACK_CHAPTERS.length-1,Math.floor((prog.next-1)/10));
+  const chap=Math.max(0,Math.min(STACK_CHAPTERS.length-1,Number(STACK.tab)||0));
+  const ch=STACK_CHAPTERS[chap];
+  const levels=Array.from({length:10},(_,i)=>chap*10+i+1).map(i=>{
+    const cfg=stackLevelCfg(i), rec=store.stackLevels[i]||{}, stars=Number(rec.stars)||0;
+    const locked=i>prog.next;
+    return `<button class="sl-lv ${locked?'locked':''} ${stars?'done':''} ${i===prog.next?'next':''}" data-i="${i}" ${locked?'disabled':''} title="第 ${i} 关 · ${cfg.name}">
+      <span class="${locked?'':'sl-num'}">${locked?'🔒':i}</span>
+      <span class="sl-name">${cfg.name}</span>
+      <span class="sl-stars">${locked?'':('★'.repeat(stars)+'☆'.repeat(3-stars))}</span>
+      <span class="sl-meta">${cfg.n}词 · ${cfg.layers}层</span>
+    </button>`;
+  }).join('');
   root.innerHTML=`<div class="stack-sheet">
     <div class="match-top"><div class="t">🪿 单词消消乐</div><button class="close-btn" id="stClose" title="关闭">✕</button></div>
-    <div class="stack-setup">
-      <div class="ss-ico">🪿</div>
-      <h2>层叠三消 · 边玩边记</h2>
-      <p>点最上层没被挡住的卡片送入下方格子，凑齐同一个单词的 <b>3 张卡（英文 + 中文）</b> 就消除。<br>格子满 7 个且消不掉就失败，清空全部卡片通关。<br><span style="color:var(--ink-3);font-size:12px">每点一张卡都会朗读，不计时压力，慢慢想。</span></p>
-      <div class="ss-lv" id="stLv">
-        ${Object.entries(STACK_LEVELS).map(([k,v])=>`<button data-v="${k}" class="${k===(STACK.level||'mid')?'on':''}">${v.label}<small>${v.sub}</small></button>`).join('')}
+    <div class="stack-levels">
+      <div class="sl-head">
+        <div class="sl-h"><b>通关之路 · ${ch.icon} ${ch.name}</b><span>已通关 <b>${prog.cleared}/${STACK_TOTAL_LEVELS}</b> · 星星 <b>★ ${prog.stars}/${STACK_TOTAL_LEVELS*3}</b></span></div>
+        <div class="sl-bar"><i style="width:${Math.round(prog.cleared/STACK_TOTAL_LEVELS*100)}%"></i></div>
       </div>
-      <div style="font-size:12px;color:var(--ink-3);margin-bottom:14px">历史最高 <b style="color:var(--primary-deep)">${Number(store.stackBest||0)}</b> 分</div>
-      <button class="match-big-btn" id="stStart">开始游戏</button>
+      <div class="sl-chapters" id="stChapters">
+        ${STACK_CHAPTERS.map((c,i)=>`<button data-c="${i}" class="${i===chap?'on':''}">${c.icon} ${c.name}<small>${c.sub}</small></button>`).join('')}
+      </div>
+      <div class="sl-grid" id="stGrid">${levels}</div>
+      <div class="sl-tip">每通过一关解锁下一关 · 用时越短星级越高（★★★ ≤ 目标秒数的 60%）<br>点亮的卡可点 · 灰卡被上层挡住 · 凑同一词的 3 张英/中卡即消除 · 暂存栏满 7 格失败<br>历史最高 <b style="color:var(--primary-deep)">${Number(store.stackBest||0)}</b> 分</div>
     </div>
   </div>`;
   $('#stClose').onclick=closeStackGame;
-  $$('#stLv button').forEach(b=>b.onclick=()=>{ $$('#stLv button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
-  $('#stStart').onclick=()=>{
-    STACK.level=(($('#stLv button.on')||{}).dataset||{}).v||'mid';
-    stackBegin();
-  };
+  $$('#stChapters button').forEach(b=>b.onclick=()=>{ STACK.tab=Number(b.dataset.c); stackSetup(); });
+  $$('#stGrid .sl-lv').forEach(b=>b.onclick=()=>{
+    const i=Number(b.dataset.i);
+    if(i>stackProgress().next){ toast('先通过上一关才能解锁'); return; }
+    stackBegin(i);
+  });
 }
-function stackBegin(){
+function stackBegin(idx){
   const root=$('#stackRoot'); if(!root) return;
-  const deck=buildStackDeck(STACK.level);
+  const cfg=stackLevelCfg(idx||STACK.levelIdx||stackProgress().next);
+  STACK.levelIdx=cfg.idx; STACK.cfg=cfg; STACK.tab=cfg.chapter; STACK.level=STACK_CHAPTERS[cfg.chapter].k;
+  const deck=buildStackDeck(cfg);
   if(!deck.length){ toast('词库不足，无法开局'); return; }
   STACK.cards=deck; STACK.slot=[]; STACK.total=deck.length/3; STACK.cleared=0;
-  STACK.score=0; STACK.combo=0; STACK.maxCombo=0; STACK.shuffleLeft=2; STACK.undoLeft=2;
+  STACK.score=0; STACK.combo=0; STACK.maxCombo=0;
+  STACK.shuffleLeft=cfg.shuffle; STACK.undoLeft=cfg.undo;
   STACK.lock=false; STACK.lastTaken=null; STACK.running=true; STACK.startTs=Date.now();
   root.innerHTML=`<div class="stack-sheet">
     <div class="match-top"><div class="t">🪿 单词消消乐</div><button class="close-btn" id="stClose" title="退出">✕</button></div>
+    <div class="stack-level-tag"><div>第 ${cfg.idx}/${STACK_TOTAL_LEVELS} 关 · ${cfg.name}<span>（${cfg.chapterName}）</span></div><div>★★★ ≤ ${Math.round(cfg.par*0.6)}s</div></div>
     <div class="stack-hud">
       <div class="sh"><div class="sh-l">用时</div><div class="sh-v" id="skTime">0s</div></div>
       <div class="sh"><div class="sh-l">得分</div><div class="sh-v" id="skScore">0</div></div>
       <div class="sh"><div class="sh-l">已消</div><div class="sh-v" id="skCombo">0/${STACK.total}</div></div>
     </div>
     <div class="stack-tools">
-      <button id="skShuffle">🔀 打乱 ×2</button>
-      <button id="skUndo">↩ 撤回 ×2</button>
+      <button id="skShuffle">🔀 打乱 ×${cfg.shuffle}</button>
+      <button id="skUndo">↩ 撤回 ×${cfg.undo}</button>
     </div>
     <div class="stack-board" id="stackBoard"></div>
     <div class="stack-slot"><div class="ss-label">暂存栏 · 满 7 格失败</div><div class="ss-cells" id="ssCells"></div></div>
@@ -1559,24 +1651,45 @@ function stackBegin(){
 function stackEnd(win){
   STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech();
   const secs=Math.floor((Date.now()-STACK.startTs)/1000);
-  if(win) STACK.score+=Math.max(0,300-secs*2)+STACK.undoLeft*20+STACK.shuffleLeft*20; // 通关奖励
-  const score=STACK.score, best=Number(store.stackBest||0), isNew=score>best;
-  if(isNew){ store.stackBest=score; saveStore(); }
+  const idx=STACK.levelIdx||1, cfg=STACK.cfg||stackLevelCfg(idx);
+  let stars=0, levelNew=false;
+  if(win){
+    STACK.score+=Math.max(0,300-secs*2)+STACK.undoLeft*20+STACK.shuffleLeft*20; // 通关奖励
+    stars=stackStars(secs,cfg.par);
+    const rec=store.stackLevels[idx]||{};
+    levelNew=(Number(rec.score)||0)<STACK.score;
+    if(!rec.stars||stars>Number(rec.stars)||(stars===Number(rec.stars)&&STACK.score>Number(rec.score||0))){
+      store.stackLevels[idx]={stars,score:STACK.score,secs,ts:Date.now()};
+    }
+    if(idx<STACK_TOTAL_LEVELS && idx>=Number(store.stackUnlocked||1)) store.stackUnlocked=idx+1;
+    saveStore();
+  }
+  const score=STACK.score, best=Number(store.stackBest||0), newBest=score>best;
+  if(newBest){ store.stackBest=score; saveStore(); }
+  const next=Math.min(STACK_TOTAL_LEVELS,idx+1), hasNext=win&&idx<STACK_TOTAL_LEVELS&&store.stackUnlocked>=next;
   const root=$('#stackRoot');
-  root.innerHTML=`<div class="stack-sheet"><div class="stack-setup" style="margin-top:14vh">
-    <div class="so-ico">${win?(isNew?'🏆':'🎉'):'😵'}</div>
-    <h2>${win?(isNew?'新纪录！全部消除':'通关啦！'):'暂存栏满了'}</h2>
-    <p>${win?'真棒，所有卡片都消掉了！':'再试一次，优先消上层的卡、留意同一词的英中文。'}</p>
+  root.innerHTML=`<div class="stack-sheet"><div class="stack-setup stack-over" style="margin-top:12vh">
+    <button class="so-close" id="stClose2" title="关闭">✕</button>
+    <div class="so-ico">${win?(stars===3?'🏆':'🎉'):'😵'}</div>
+    <h2>${win?`第 ${idx} 关${levelNew?'新纪录！':'通过！'}`:'暂存栏满了'}</h2>
+    <p>${win?`${cfg.chapterName} · ${cfg.name} · ${stars===3?'完美三星！用时够短':'再快一点就能拿到三星'}`:'再试一次，优先消上层的卡、留意同一词的英中文。'}</p>
+    ${win?`<div class="so-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3-stars)}</span></div>`:''}
     <div class="so-score">${score}</div>
-    ${isNew?'<div style="font-size:12px;color:var(--warn);font-weight:700;margin-top:6px">🎉 刷新最高纪录</div>':''}
+    ${newBest?'<div style="font-size:12px;color:var(--warn);font-weight:700;margin-top:6px">🎉 刷新最高纪录</div>':''}
     <div class="so-grid">
       <div><b>${STACK.cleared}/${STACK.total}</b><span>消除词组</span></div>
       <div><b>×${STACK.maxCombo}</b><span>最高连击</span></div>
       <div><b>${secs}s</b><span>用时</span></div>
     </div>
-    <div class="so-btns"><button class="match-big-btn" id="stAgain">再来一局</button><button class="match-big-btn ghost" id="stClose2" style="background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line)">关闭</button></div>
+    <div class="so-btns">
+      ${hasNext?'<button class="match-big-btn" id="stNext">下一关 →</button>':''}
+      <button class="match-big-btn ${hasNext?'ghost':''}" id="stAgain">${win?'再玩一次':'再试一次'}</button>
+      <button class="match-big-btn ghost" id="stLevels">选关</button>
+    </div>
   </div></div>`;
-  $('#stAgain').onclick=stackSetup;
+  const nb=$('#stNext'); if(nb) nb.onclick=()=>stackBegin(next);
+  $('#stAgain').onclick=()=>stackBegin(idx);
+  $('#stLevels').onclick=stackSetup;
   $('#stClose2').onclick=closeStackGame;
 }
 function closeStackGame(){
@@ -2513,9 +2626,9 @@ function renderHome(view){
     </div>
     <div class="stack-entry" id="stackEntry">
       <div class="se-ico">🪿</div>
-      <div class="se-body"><div class="se-title">单词消消乐 <span class="se-badge">层叠三消</span></div>
-        <div class="se-desc">抓大鹅玩法 · 三张同词消除 · 最高 ${Number(store.stackBest||0)} 分</div></div>
-      <button class="se-go" id="btnStack">开始</button>
+      <div class="se-body"><div class="se-title">单词消消乐 <span class="se-badge">30 关闯关</span></div>
+        <div class="se-desc">抓大鹅层叠三消 · 已通关 ${stackProgress().cleared}/${STACK_TOTAL_LEVELS} · 星星 ★${stackProgress().stars}/${STACK_TOTAL_LEVELS*3} · 第 ${stackProgress().next} 关待挑战</div></div>
+      <button class="se-go" id="btnStack">闯关</button>
     </div>
 
     <!-- ③ 练习天数 -->
