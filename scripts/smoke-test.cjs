@@ -340,6 +340,17 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     document.querySelector('#segSfx button[data-v="1"]').click(); await sleep(40);
     results['游戏音效可重新开启'] = window.eval('sfxOn()') === true;
   } catch (e) { results['游戏音效可关闭'] = false; errors.push('sfx toggle: ' + e.message); }
+  // 离线准备面板
+  results['离线准备面板存在'] = !!document.querySelector('#offlineCard')
+    && !!document.querySelector('#btnOfflinePrep')
+    && !!document.querySelector('#ofWeb') && !!document.querySelector('#ofAsr') && !!document.querySelector('#ofTts')
+    && /一键准备离线/.test(document.querySelector('#btnOfflinePrep').textContent);
+  results['顶栏在线状态徽章存在'] = !!document.querySelector('#onlineBadge')
+    && /在线|离线/.test(document.querySelector('#onlineBadge').textContent);
+  results['离线状态函数可调用'] = typeof window.eval('typeof prepareOffline') === 'string'
+    && window.eval('typeof prepareOffline') === 'function'
+    && typeof window.eval('typeof registerSW') === 'string'
+    && window.eval('typeof registerSW') === 'function';
   const sGoal = document.querySelector('#sentenceGoal'), wGoal = document.querySelector('#wordGoal');
   const passEl = document.querySelector('#passScore');
   results['达标分数输入框默认80且为数字'] = !!passEl && passEl.type === 'number' && passEl.min === '0'
@@ -661,6 +672,9 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['今日新词卡带可爱图标'] === true &&
     results['游戏音效开关存在且默认开启'] === true &&
     results['游戏音效可关闭'] === true &&
+    results['离线准备面板存在'] === true &&
+    results['顶栏在线状态徽章存在'] === true &&
+    results['离线状态函数可调用'] === true &&
     results['主页有单词速配入口'] === true &&
     results['速配卡片带图标和音效开关'] === true &&
     results['复习页已无速配入口'] === true &&
