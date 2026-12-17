@@ -601,8 +601,16 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       var after=STACK.cards.map(function(c){return c.key+':'+c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.layer;}).sort().join('|');
       var inBounds=STACK.cards.every(function(c){return c.x>=2&&c.x<=240&&c.y>=2&&c.y<=226&&c.layer>=0&&c.layer<6;});
       var cnt2={}; STACK.cards.forEach(function(c){cnt2[c.key]=(cnt2[c.key]||0)+1;});
+      // 金字塔分层：底层多、顶层少；同关两次布局应不同（每局位置全变）
+      var d21=buildStackDeck(21);
+      var lay={}; d21.forEach(function(c){lay[c.layer]=(lay[c.layer]||0)+1;});
+      var layKeys=Object.keys(lay).sort(function(a,b){return a-b;});
+      var pyramid=lay[layKeys[0]]>lay[layKeys[layKeys.length-1]];
+      function sig(){return buildStackDeck(21).map(function(c){return c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.layer;}).sort().join('|');}
+      var layoutA=sig(), layoutB=sig();
       return {first:stat(1), hard:stat(21), cfg1:stackLevelCfg(1), cfg30:stackLevelCfg(30),
-        shuffle:{changed:before!==after, inBounds:inBounds, each3:Object.keys(cnt2).every(function(k){return cnt2[k]===3;})}};
+        shuffle:{changed:before!==after, inBounds:inBounds, each3:Object.keys(cnt2).every(function(k){return cnt2[k]===3;})},
+        pyramid:pyramid, perLayer:layKeys.map(function(k){return lay[k];}), layoutsDiffer:layoutA!==layoutB};
     })()`);
     results['消消乐牌堆每词三张且分层'] = deck.first.len===18 && deck.first.keys===6 && deck.first.each3 && deck.first.faces && deck.first.layered
       && deck.hard.len===36 && deck.hard.keys===12 && deck.hard.each3
@@ -611,6 +619,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐同词三张随机分散（抓大鹅乱序）'] = deck.hard.avgSpread>120 && deck.hard.avgLayers>1.3
       && deck.first.avgSpread>60;
     results['消消乐洗牌道具整体重排坐标且守恒'] = deck.shuffle.changed===true && deck.shuffle.inBounds===true && deck.shuffle.each3===true;
+    results['消消乐金字塔分层且每局位置全变'] = deck.pyramid===true && deck.layoutsDiffer===true;
     // 点第 1 关开局
     window.eval(`document.querySelector('#stGrid .sl-lv[data-i="1"]').click()`); await sleep(60);
     results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===18
@@ -711,6 +720,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐牌堆每词三张且分层'] === true &&
     results['消消乐同词三张随机分散（抓大鹅乱序）'] === true &&
     results['消消乐洗牌道具整体重排坐标且守恒'] === true &&
+    results['消消乐金字塔分层且每局位置全变'] === true &&
     results['消消乐卡片带词义图标'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
     results['消消乐通关写入星级并解锁下一关'] === true &&
