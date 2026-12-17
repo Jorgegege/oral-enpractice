@@ -1216,9 +1216,35 @@ let ttsAudio=null;
 function pauseTtsAudio(){ if(ttsAudio){ try{ ttsAudio.pause(); }catch(e){} ttsAudio.onended=null; ttsAudio.onerror=null; } }
 function cancelSpeech(){
   speakSeq++;
+  if(typeof clearSpeakWatchdog==='function') clearSpeakWatchdog();
   try{ speechSynthesis.cancel(); }catch(e){}
   pauseTtsAudio();
   if(typeof stopNeuralAudio==='function') stopNeuralAudio();
+}
+// 语音看门狗：点卡朗读若 2s 内没有任何一句真正开始出声（onstart），说明引擎卡住/被系统抢占，
+// 直接放弃本次朗读（不念了），避免延迟后才慢悠悠蹦出来，也避免游戏结束后残留朗读。
+let speakWatchdog=null, speechStarted=false;
+function clearSpeakWatchdog(){ if(speakWatchdog){ clearTimeout(speakWatchdog); speakWatchdog=null; } }
+function armSpeakWatchdog(seq){
+  clearSpeakWatchdog();
+  speakWatchdog=setTimeout(()=>{
+    speakWatchdog=null;
+    // 只有在没有一句开始出声、且仍属于本次朗读时才掐断
+    if(seq===speakSeq && !speechStarted){
+      try{ speechSynthesis.cancel(); }catch(e){}
+      pauseTtsAudio();
+      if(typeof stopNeuralAudio==='function') stopNeuralAudio();
+    }
+  }, 2000);
+}
+// 游戏结束/退出时强制停音：部分浏览器一次 cancel 清不干净排队中的朗读，二次 cancel 兜底
+function stopGameSpeech(){
+  speakSeq++;
+  clearSpeakWatchdog();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  pauseTtsAudio();
+  if(typeof stopNeuralAudio==='function') stopNeuralAudio();
+  setTimeout(()=>{ try{ speechSynthesis.cancel(); }catch(e){} }, 60);
 }
 function ttsUrlFor(text){
   const src=store.settings.ttsSource||'system';
@@ -1281,6 +1307,8 @@ function speakSystem(text, {rate, accent, onend, quick}={}){
   const parts=splitForSpeech(speechText(text));
   if(!parts.length){ if(onend) onend(); return; }
   const seq=++speakSeq;
+  speechStarted=false; // 本次朗读是否已有句子真正出声（供看门狗判断）
+  if(quick) armSpeakWatchdog(seq); // 点卡朗读：2s 内不出声就不念了
   const baseRate=rate!=null?rate:store.settings.rate;
   const pitch=Number(store.settings.pitch)||1;
   // quick（点卡单词）：跳过静音预热句（它随后被 cancel 等于白做），只 cancel 一次，
@@ -1304,6 +1332,8 @@ function speakSystem(text, {rate, accent, onend, quick}={}){
       if(seq===speakSeq) setTimeout(next, delay);
     };
     guard=setTimeout(()=>finish(0), 1600+part.split(/\s+/).length*520/Math.max(.5,u.rate));
+    // 真正开始出声：标记本次朗读已启动，撤销"未出声就放弃"的看门狗
+    u.onstart=()=>{ speechStarted=true; if(seq===speakSeq) clearSpeakWatchdog(); };
     // 只在句子之间留真实停顿（约 0.22s）；最后一段直接收尾，句内气口交给 TTS 引擎
     u.onend=()=>finish(i>=parts.length?0:220);
     u.onerror=(e)=>{
@@ -1827,14 +1857,14 @@ function openMatchGame(){
 // ============ 单词消消乐：抓大鹅式层叠三消 ============
 // 玩法：多层卡片堆叠，上层遮住下层，只能点「最上层无遮挡」的卡；点中的卡进底部暂存栏（7 格）；
 // 凑齐同一个词的 3 张卡（英文/中文混搭）即消除；暂存栏塞满且无法消除则失败，清空全部卡通关。
-const STACK={ cards:[], slot:[], pool:[], levelIdx:1, cfg:null, level:'easy', score:0, combo:0, maxCombo:0, cleared:0, total:0,
+const STACK={ cards:[], slot:[], pool:[], lastPoolKeys:[], levelIdx:1, cfg:null, level:'easy', score:0, combo:0, maxCombo:0, cleared:0, total:0,
   shuffleLeft:2, undoLeft:2, addLeft:1, hintLeft:3, running:false, lock:false, startTs:0, deadline:0, limit:240, timer:null, lastTaken:null,
   shopOpen:false, shopTs:0 };
 // 30 关闯关地图：三章各 10 关，章内词数/层数递增；星级按用时评定，通关后解锁下一关
 const STACK_CHAPTERS=[
-  {k:'easy', name:'新手村', icon:'🌱', sub:'6 词起 · 18 张', baseN:6, baseL:3},
-  {k:'mid',  name:'进阶林', icon:'🌿', sub:'9 词起 · 27 张', baseN:9, baseL:4},
-  {k:'hard', name:'挑战峰', icon:'🔥', sub:'12 词起 · 36 张', baseN:12, baseL:5},
+  {k:'easy', name:'新手村', icon:'🌱', sub:'8 词起 · 24 张', baseN:8, baseL:3},
+  {k:'mid',  name:'进阶林', icon:'🌿', sub:'11 词起 · 33 张', baseN:11, baseL:4},
+  {k:'hard', name:'挑战峰', icon:'🔥', sub:'14 词起 · 42 张', baseN:14, baseL:5},
 ];
 const STACK_NAMES=[
   ['初见','试翼','晨光','小径','微风','溪流','花田','竹林','薄雾','启程'],
@@ -1844,11 +1874,13 @@ const STACK_NAMES=[
 function stackLevelCfg(idx){
   idx=Math.max(1,Math.min(STACK_TOTAL_LEVELS,Number(idx)||1));
   const ch=idx<=10?0:(idx<=20?1:2), local=idx-ch*10, c=STACK_CHAPTERS[ch];
-  const n=c.baseN+Math.min(2,Math.floor((local-1)/4));
-  const layers=Math.min(6,c.baseL+(local>=8?1:0));
+  const n=c.baseN+Math.min(3,Math.floor((local-1)/3)); // 章内每 3 关 +1 词，最多 +3
+  const layers=Math.min(6,c.baseL+(local>=7?1:0));
+  // 时长随关卡增大：新手 5 分钟起，每章 +1 分钟，章内每 3 关 +15 秒
+  const limit=300+ch*60+Math.floor((local-1)/3)*15;
   return {idx,chapter:ch,local,n,layers,
-    par:Math.round(25+n*7+layers*5), limit:240,
-    shuffle:idx<=10?2:1, undo:idx<=20?2:1, add:1,
+    par:Math.round(28+n*8+layers*6), limit,
+    shuffle:idx<=10?3:2, undo:idx<=20?2:1, add:2,
     name:STACK_NAMES[ch][local-1], chapterName:c.name, icon:c.icon};
 }
 function stackProgress(){
@@ -1868,9 +1900,18 @@ function buildStackDeck(level){
   if(typeof level==='number') cfg=stackLevelCfg(level);
   else if(level&&typeof level==='object') cfg=level;
   else cfg=stackLevelCfg(({easy:1,mid:11,hard:21}[level])||1);
-  const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
+  // 每次进入都换一批词：优先排除上一局用过的词，词库不够大时再全部参与（仍彻底洗牌）
+  const all=(matchPool&&matchPool.length?matchPool:buildMatchPool());
+  let src=all.slice();
+  const lastKeys=STACK.lastPoolKeys||[];
+  if(src.length>=cfg.n*2 && lastKeys.length){
+    const fresh=src.filter(p=>lastKeys.indexOf(p.en)<0);
+    if(fresh.length>=cfg.n) src=fresh;
+  }
+  const pool=stackShuffle(src).slice(0,cfg.n);
   if(pool.length<3) return [];
   STACK.pool=pool; // 本关词池：供消除结果小窗口与提示 toast 查中英对照
+  STACK.lastPoolKeys=pool.map(p=>p.en);
   const L=cfg.layers, total=pool.length*3;
   const CW=58, CH=42, W=300, H=270;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -2220,7 +2261,7 @@ function stackBegin(idx){
   root.innerHTML=`<div class="stack-sheet stack-play-sheet">
     <div class="stack-topbar">
       <div class="stack-pill progress" id="skProgress">0%</div>
-      <div class="stack-pill time" id="skTime">4:00</div>
+      <div class="stack-pill time" id="skTime">${Math.floor(cfg.limit/60)}:${String(cfg.limit%60).padStart(2,'0')}</div>
       <button class="stack-pill hint" id="skHint" title="提示一组可消的卡">💡 3</button>
       <button class="stack-pill gear" id="skHelp" title="玩法说明">⚙</button>
       <button class="stack-close" id="stClose" title="退出">✕</button>
@@ -2259,7 +2300,7 @@ function stackBegin(idx){
   },1000);
 }
 function stackEnd(win, reason){
-  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech(); playSfx(win?'win':'fail');
+  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; stopGameSpeech(); playSfx(win?'win':'fail');
   reason=reason||'暂存栏满了';
   const secs=Math.floor((Date.now()-STACK.startTs)/1000);
   const idx=STACK.levelIdx||1, cfg=STACK.cfg||stackLevelCfg(idx);
@@ -2305,7 +2346,7 @@ function stackEnd(win, reason){
   $('#stClose2').onclick=closeStackGame;
 }
 function closeStackGame(){
-  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech();
+  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; stopGameSpeech();
   const root=$('#stackRoot'); if(root){ root.classList.remove('show'); root.innerHTML=''; }
 }
 function openStackGame(){
@@ -3550,7 +3591,7 @@ const HELP_STEPS = {
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。同一词的 3 张卡放在相近层（不是隔好几层），点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。每次进入都会随机换一批词。同一词的 3 张卡放在相近层，点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部倒计时随关卡增大（新手 5 分钟起、越往后越长），时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；点英文卡才朗读单词（2 秒内没出声就不念，游戏结束立即停音）。30 关三章通关式闯关，每关要消除的词组数更多，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'添加到主屏幕（可选）', s:'Safari 底部「分享」→「添加到主屏幕」，之后像 App 一样全屏打开。换图标需先删除旧图标再重新添加。'},
   ],
@@ -3563,7 +3604,7 @@ const HELP_STEPS = {
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。同一词的 3 张卡放在相近层（不是隔好几层），点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。每次进入都会随机换一批词。同一词的 3 张卡放在相近层，点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部倒计时随关卡增大（新手 5 分钟起、越往后越长），时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；点英文卡才朗读单词（2 秒内没出声就不念，游戏结束立即停音）。30 关三章通关式闯关，每关要消除的词组数更多，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'听不清 / 识别不准', s:'靠近麦克风、减少背景噪音；说话保持正常语速。识别是按词比对打分，读完整句效果最好。'},
     {t:'添加到主屏幕（可选）', s:'浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开（菜单位置因浏览器而异）。'},
