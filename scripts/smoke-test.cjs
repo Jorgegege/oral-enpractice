@@ -659,6 +659,18 @@ function waitFor(fn, timeout = 6000, interval = 50) {
         bought:STACK.shuffleLeft===sh+1, spent:(Number(store.stackCoins)||0)===coins-60};
     })()`);
     results['消消乐海边小铺可购买道具'] = shop.opened && shop.closed && shop.bought && shop.spent;
+    // 朗读规则：点中文卡不念（避免英文音源念中文），点英文卡才念
+    results['消消乐中文卡不朗读英文卡朗读'] = window.eval(`(function(){
+      var realSpeak=window.speak, calls=[]; window.speak=function(t){calls.push(t);};
+      try{
+        var zh=STACK.cards.find(function(c){return c.face==='zh'&&!c.taken&&!stackBlocked(c);});
+        var en=STACK.cards.find(function(c){return c.face==='en'&&!c.taken&&!stackBlocked(c);});
+        if(!zh||!en) return false;
+        stackTake(zh.id); var afterZh=calls.length;
+        stackTake(en.id); var afterEn=calls.length;
+        return afterZh===0 && afterEn===1;
+      }finally{ window.speak=realSpeak; STACK.slot=[]; STACK.cards.forEach(function(c){c.taken=false;}); stackDrawSlot(); }
+    })()`)===true;
     // 点一张可点卡进暂存栏
     window.eval(`(function(){var c=STACK.cards.find(function(x){return !x.taken&&!stackBlocked(x);});stackTake(c.id);})()`);
     await sleep(30);
@@ -676,6 +688,21 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     await sleep(430);
     results['消消乐凑三张消除并计分'] = window.eval('STACK.cleared')===1
       && window.eval('STACK.score')>0 && window.eval('STACK.slot.length')===0;
+    // 消除后在下方小窗口显示刚消掉的单词（英文可点 + 中文释义），且英文与消除词组一致
+    results['消消乐消除后显示词义小窗口'] = window.eval(`(function(){
+      var el=document.querySelector('#stackLastWord'); if(!el) return false;
+      var en=el.querySelector('.lw-en'), zh=el.querySelector('.lw-zh');
+      if(!en||!zh||!en.textContent.trim()) return false;
+      // 显示的英文能在本关词池查到，且中文释义与词池一致
+      var hit=STACK.pool.find(function(p){return p.en===en.textContent;});
+      return !!hit && zh.textContent===hit.zh;
+    })()`)===true;
+    // 点小窗口英文可重新朗读（消除本身不再自动补念）
+    results['消消乐小窗口英文可点朗读'] = window.eval(`(function(){
+      var realSpeak=window.speak, calls=[]; window.speak=function(t){calls.push(t);};
+      try{ var btn=document.querySelector('#stackLastWord .lw-en'); if(!btn) return false; btn.click(); return calls.length===1; }
+      finally{ window.speak=realSpeak; }
+    })()`)===true;
     // 打乱道具
     const bs=window.eval('STACK.shuffleLeft');
     window.eval('stackReshuffle()'); await sleep(20);
@@ -759,7 +786,11 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐海滩战场与四道具'] === true &&
     results['消消乐倒计时与加时道具'] === true &&
     results['消消乐海边小铺可购买道具'] === true &&
+    results['消消乐中文卡不朗读英文卡朗读'] === true &&
+    results['消消乐点卡进暂存栏'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
+    results['消消乐消除后显示词义小窗口'] === true &&
+    results['消消乐小窗口英文可点朗读'] === true &&
     results['消消乐通关写入星级并解锁下一关'] === true &&
     results['消消乐下一关按钮可进入第2关'] === true &&
     results['消消乐通关写入最高分'] === true &&
