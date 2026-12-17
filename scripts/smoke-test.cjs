@@ -134,6 +134,9 @@ function waitFor(fn, timeout = 6000, interval = 50) {
   results['tabbar 按钮数'] = document.querySelectorAll('#tabbar .tab').length;
   results['home 句子卡片数'] = document.querySelectorAll('#view [data-open]').length;
   results['home 单词卡数'] = document.querySelectorAll('#view .word-card').length;
+  results['今日新词卡带可爱图标'] = document.querySelectorAll('#view .word-card .wico').length === document.querySelectorAll('#view .word-card').length
+    && window.eval('wordIcon("apple","n. 苹果")') === '🍎'
+    && window.eval('wordIcon("the","art. 那")') === '📌';
 
   const go = (h) => { window.location.hash = h; window.dispatchEvent(new window.Event('hashchange')); };
   go('#/library'); await sleep(80);
@@ -327,6 +330,16 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     document.querySelector('#segLocalAsr button[data-v="1"]').click(); await sleep(50);
     results['本地识别可重新开启'] = document.querySelector('#segLocalAsr button[data-v="1"]').classList.contains('on');
   } catch (e) { results['本地识别可关闭'] = false; errors.push('localAsr toggle: ' + e.message); }
+  results['游戏音效开关存在且默认开启'] = document.querySelector('#segSfx') !== null
+    && document.querySelector('#segSfx button[data-v="1"]').classList.contains('on')
+    && window.eval('sfxOn()') === true;
+  try {
+    document.querySelector('#segSfx button[data-v="0"]').click(); await sleep(40);
+    results['游戏音效可关闭'] = window.eval('store.settings.sfx') === false
+      && document.querySelector('#segSfx button[data-v="0"]').classList.contains('on');
+    document.querySelector('#segSfx button[data-v="1"]').click(); await sleep(40);
+    results['游戏音效可重新开启'] = window.eval('sfxOn()') === true;
+  } catch (e) { results['游戏音效可关闭'] = false; errors.push('sfx toggle: ' + e.message); }
   const sGoal = document.querySelector('#sentenceGoal'), wGoal = document.querySelector('#wordGoal');
   const passEl = document.querySelector('#passScore');
   results['达标分数输入框默认80且为数字'] = !!passEl && passEl.type === 'number' && passEl.min === '0'
@@ -459,6 +472,9 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     const rights = [...document.querySelectorAll('#matchRight [data-k]')];
     results['速配开局左右各5个且 key 对应'] = lefts.length === 5 && rights.length === 5
       && lefts.map(b => b.dataset.k).sort().join() === rights.map(b => b.dataset.k).sort().join();
+    results['速配卡片带图标和音效开关'] = !!document.querySelector('#mSfx')
+      && document.querySelectorAll('#matchLeft .mt-ico').length === 5
+      && document.querySelectorAll('#matchRight .mt-ico').length === 5;
     // 取第一个 key，左右各点它 → 正确配对
     const k0 = lefts[0].dataset.k;
     window.eval(`matchPick('l',${k0},document.querySelector('#matchLeft [data-k="${k0}"]'))`);
@@ -507,7 +523,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
         hasNext:!!document.querySelector('#stGrid .sl-lv.next')};
     })()`);
     results['消消乐30关地图仅首关解锁'] = map.show && map.chapters===3 && map.levels===10
-      && map.unlocked===1 && map.locked===9 && map.hasNext;
+      && map.unlocked===1 && map.locked===9 && map.hasNext && !!document.querySelector('#stSfx');
     // 锁定关卡点了也不进入
     window.eval(`(function(){var b=document.querySelector('#stGrid .sl-lv.locked'); if(b) b.click();})()`);
     await sleep(30);
@@ -531,11 +547,14 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===18
       && document.querySelectorAll('#stackBoard .sk-card.clickable').length>0
       && window.eval('STACK.running')===true && window.eval('STACK.total')===6 && window.eval('STACK.levelIdx')===1;
+    results['消消乐卡片带词义图标'] = document.querySelectorAll('#stackBoard .sk-card .sk-ico').length===18
+      && window.eval('STACK.cards.every(function(c){return !!c.icon;})')===true;
     // 点一张可点卡进暂存栏
     window.eval(`(function(){var c=STACK.cards.find(function(x){return !x.taken&&!stackBlocked(x);});stackTake(c.id);})()`);
     await sleep(30);
     results['消消乐点卡进暂存栏'] = window.eval('STACK.slot.length')===1
-      && document.querySelectorAll('#ssCells .ss-cell.filled').length===1;
+      && document.querySelectorAll('#ssCells .ss-cell.filled').length===1
+      && document.querySelectorAll('#ssCells .ss-ico').length===1;
     // 凑齐同一词三张 → 消除计分（把同词三张移到顶层避免遮挡后依次点）
     window.eval(`(function(){
       STACK.slot=[];
@@ -598,7 +617,11 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['打开跟读弹层'] === true &&
     results['录音后结果渲染'] === true &&
     results['已学内容弹层可打开'] === true &&
+    results['今日新词卡带可爱图标'] === true &&
+    results['游戏音效开关存在且默认开启'] === true &&
+    results['游戏音效可关闭'] === true &&
     results['主页有单词速配入口'] === true &&
+    results['速配卡片带图标和音效开关'] === true &&
     results['复习页已无速配入口'] === true &&
     results['速配开局左右各5个且 key 对应'] === true &&
     results['速配配对正确加分并消除'] === true &&
@@ -607,6 +630,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐30关地图仅首关解锁'] === true &&
     results['消消乐未解锁关卡不可进入'] === true &&
     results['消消乐牌堆每词三张且分层'] === true &&
+    results['消消乐卡片带词义图标'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
     results['消消乐通关写入星级并解锁下一关'] === true &&
     results['消消乐下一关按钮可进入第2关'] === true &&
