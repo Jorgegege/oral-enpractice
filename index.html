@@ -1792,32 +1792,51 @@ function buildStackDeck(level){
   });
   // 2) 整副牌彻底洗牌（Fisher-Yates）——这是抓大鹅保证"每次都乱、同类分散"的核心步骤
   const deck=stackShuffle(cards);
-  // 3) 生成固定卡位：各层用同一近方形网格基准，层号越大越靠上、小幅偏移形成遮挡
+  // 3) 生成错落堆叠卡位（抓大鹅式金字塔）：底层铺开、上层从下层错位叠上去，每局位置全随机
   const n=deck.length, L=cfg.layers;
-  const perLayer=Array.from({length:L},()=>[]);
-  for(let i=0;i<n;i++) perLayer[i%L].push(i); // 存卡位序号
-  const maxPer=Math.max(...perLayer.map(g=>g.length),1);
-  // 至少 3×3 的近方形网格，避免行数=2 时行距过大、卡片分成上下两簇
-  const cols=Math.max(3,Math.ceil(Math.sqrt(maxPer)));
-  const rows=Math.max(3,Math.ceil(maxPer/cols));
   const CW=58, CH=42, W=300, H=270;
-  const sx=cols>1?(W-CW)/(cols-1)*0.92:0, sy=rows>1?(H-CH)/(rows-1)*0.92:0;
-  const gw=(cols-1)*sx, gh=(rows-1)*sy;
-  const baseX=(W-CW-gw)/2, baseY=(H-CH-gh)/2;
-  const slots=[];
-  perLayer.forEach((group,l)=>{
-    if(!group.length) return;
-    const offX=(l%2?1:-1)*Math.min(l,2)*6, offY=((l%3)-1)*Math.min(l,2)*5;
-    group.forEach((_,j)=>{
-      const r=Math.floor(j/cols), col=j%cols;
-      slots.push({
-        x:Math.max(2,Math.min(W-CW-2, baseX+col*sx+offX+(Math.random()*4-2))),
-        y:Math.max(2,Math.min(H-CH-2, baseY+r*sy+offY+(Math.random()*4-2))),
-        layer:l
-      });
-    });
-  });
-  // 4) 洗好的牌按顺序填入卡位：同词 3 张因洗牌而随机分散，落位保证每层卡数均匀
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  // 3a) 金字塔分层：底层权重最大、顶层最小（底层多、顶层少，像一堆卡片）
+  const weights=[]; for(let l=0;l<L;l++) weights.push(L-l);
+  const wsum=weights.reduce((a,b)=>a+b,0);
+  let counts=weights.map(w=>Math.max(2,Math.round(n*w/wsum)));
+  let diff=n-counts.reduce((a,b)=>a+b,0), guard=0;
+  while(diff!==0 && guard++<500){
+    const idx=diff>0 ? (guard%L) : (L-1-(guard%L)); // 少了从底层补、多了从顶层减
+    if(diff>0){ counts[idx]++; diff--; }
+    else if(counts[idx]>2){ counts[idx]--; diff++; }
+  }
+  // 3b) 逐层放卡位：底层=网格铺开+较大抖动；上层=从下层位置轮转取锚点+随机偏移，形成压住与错落感
+  const slots=[]; let prevSlots=[];
+  for(let l=0;l<L;l++){
+    const cnt=counts[l], layerSlots=[];
+    if(l===0){
+      const cols=Math.max(3,Math.ceil(Math.sqrt(cnt*W/H)));
+      const rows=Math.max(3,Math.ceil(cnt/cols));
+      const sx=cols>1?(W-CW)/(cols-1)*0.92:0, sy=rows>1?(H-CH)/(rows-1)*0.92:0;
+      const gw=(cols-1)*sx, gh=(rows-1)*sy;
+      const bx=(W-CW-gw)/2, by=(H-CH-gh)/2;
+      for(let j=0;j<cnt;j++){
+        const r=Math.floor(j/cols), col=j%cols;
+        layerSlots.push({
+          x:clamp(bx+col*sx+(Math.random()*2-1)*sx*0.3, 2, W-CW-2),
+          y:clamp(by+r*sy+(Math.random()*2-1)*sy*0.3, 2, H-CH-2)
+        });
+      }
+    }else{
+      const anchors=stackShuffle(prevSlots);
+      for(let j=0;j<cnt;j++){
+        const a=anchors[j%anchors.length]||{x:(W-CW)/2,y:(H-CH)/2};
+        layerSlots.push({
+          x:clamp(a.x+(Math.random()*2-1)*24, 2, W-CW-2),
+          y:clamp(a.y+(Math.random()*2-1)*20, 2, H-CH-2)
+        });
+      }
+    }
+    layerSlots.forEach(s=>slots.push({x:s.x,y:s.y,layer:l}));
+    prevSlots=layerSlots;
+  }
+  // 4) 洗好的牌按顺序填入卡位：同类因洗牌分散；每次调用卡位都重新随机，同关重玩位置也全变
   deck.forEach((c,i)=>{ if(slots[i]){ c.x=slots[i].x; c.y=slots[i].y; c.layer=slots[i].layer; } });
   return deck.map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与生成顺序相关
 }
