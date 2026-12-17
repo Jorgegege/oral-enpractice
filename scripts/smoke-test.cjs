@@ -627,6 +627,24 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       && window.eval('STACK.running')===true && window.eval('STACK.total')===6 && window.eval('STACK.levelIdx')===1;
     results['消消乐卡片带词义图标'] = document.querySelectorAll('#stackBoard .sk-card .sk-ico').length===18
       && window.eval('STACK.cards.every(function(c){return !!c.icon;})')===true;
+    results['消消乐海滩战场与四道具'] = !!document.querySelector('.stack-play-sheet .beach-art')
+      && document.querySelectorAll('#stackRoot .stack-tools button').length===4
+      && !!document.querySelector('#skProgress') && /^\d+%$/.test(document.querySelector('#skProgress').textContent);
+    const tick = window.eval(`(function(){
+      var before=STACK.deadline, n=STACK.addLeft;
+      document.querySelector('#skTimeBoost').click();
+      return {ok:STACK.deadline>=before+29000 && STACK.addLeft===n-1, text:document.querySelector('#skTime').textContent};
+    })()`);
+    results['消消乐倒计时与加时道具'] = tick.ok && /^\d+:\d{2}$/.test(tick.text);
+    const shop = window.eval(`(function(){
+      var coins=Number(store.stackCoins)||0, sh=STACK.shuffleLeft;
+      document.querySelector('#skShop').click();
+      var opened=!!document.querySelector('#stackShopLayer');
+      var buy=document.querySelector('#stackShopLayer [data-buy="shuffle"]'); if(buy) buy.click();
+      return {opened:opened, closed:!document.querySelector('#stackShopLayer'),
+        bought:STACK.shuffleLeft===sh+1, spent:(Number(store.stackCoins)||0)===coins-60};
+    })()`);
+    results['消消乐海边小铺可购买道具'] = shop.opened && shop.closed && shop.bought && shop.spent;
     // 点一张可点卡进暂存栏
     window.eval(`(function(){var c=STACK.cards.find(function(x){return !x.taken&&!stackBlocked(x);});stackTake(c.id);})()`);
     await sleep(30);
@@ -722,6 +740,9 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐洗牌道具整体重排坐标且守恒'] === true &&
     results['消消乐金字塔分层且每局位置全变'] === true &&
     results['消消乐卡片带词义图标'] === true &&
+    results['消消乐海滩战场与四道具'] === true &&
+    results['消消乐倒计时与加时道具'] === true &&
+    results['消消乐海边小铺可购买道具'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
     results['消消乐通关写入星级并解锁下一关'] === true &&
     results['消消乐下一关按钮可进入第2关'] === true &&
