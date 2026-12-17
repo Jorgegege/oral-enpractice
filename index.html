@@ -321,6 +321,60 @@ nav.tabbar{
 .match-over .mo-btns .ghost{background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line);}
 @media(max-width:400px){.match-cols{gap:8px}.mt-item{font-size:13.5px;min-height:50px;padding:7px 6px}.mt-item.en{font-size:15.5px}}
 
+/* ===== 单词消消乐（抓大鹅式层叠三消） ===== */
+.stack-entry{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 14px;margin-bottom:14px;}
+.stack-entry .se-ico{width:42px;height:42px;flex:0 0 auto;border-radius:12px;background:var(--warn-soft);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.stack-entry .se-body{flex:1;min-width:0;}
+.stack-entry .se-title{font-size:15px;font-weight:700;color:var(--primary-deep);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.stack-entry .se-title .se-badge{font-size:10.5px;font-weight:700;color:#fff;background:var(--warn);border-radius:10px;padding:2px 8px;}
+.stack-entry .se-desc{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.45;}
+.stack-entry .se-go{flex:0 0 auto;border:none;background:var(--warn);color:#fff;font-size:13.5px;font-weight:700;padding:9px 17px;border-radius:22px;cursor:pointer;font-family:var(--font-sans);}
+#stackRoot{position:fixed;inset:0;z-index:71;display:none;}
+#stackRoot.show{display:block;}
+.stack-sheet{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px));}
+.stack-setup,.stack-over{max-width:440px;margin:15vh auto 0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 20px;}
+.stack-setup .ss-ico,.stack-over .so-ico{font-size:44px;}
+.stack-setup h2,.stack-over h2{font-size:19px;color:var(--primary-deep);margin:8px 0 6px;}
+.stack-setup p,.stack-over p{font-size:13px;color:var(--ink-2);line-height:1.7;margin:0 0 18px;}
+.stack-setup .ss-lv{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap;}
+.stack-setup .ss-lv button{flex:1;min-width:88px;max-width:120px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink-2);border-radius:12px;padding:10px 4px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:var(--font-sans);}
+.stack-setup .ss-lv button small{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);margin-top:2px;}
+.stack-setup .ss-lv button.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+.stack-setup .ss-lv button.on small{color:rgba(255,255,255,.8);}
+.stack-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;max-width:430px;margin-left:auto;margin-right:auto;}
+.stack-hud .sh{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 5px;text-align:center;}
+.stack-hud .sh .sh-l{font-size:11px;color:var(--ink-3);}
+.stack-hud .sh .sh-v{font-family:var(--font-en);font-size:18px;font-weight:800;color:var(--primary-deep);line-height:1.25;}
+.stack-tools{display:flex;gap:8px;justify-content:center;margin:0 auto 10px;max-width:430px;}
+.stack-tools button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:11px;padding:8px 5px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--font-sans);}
+.stack-tools button:disabled{opacity:.4;cursor:not-allowed;}
+.stack-board{position:relative;width:100%;max-width:340px;aspect-ratio:300/270;margin:0 auto;background:var(--bg-soft);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.sk-card{position:absolute;width:18.7%;height:15.6%;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px solid var(--line);border-radius:9px;padding:2px 3px;font-size:12.5px;font-weight:700;line-height:1.2;word-break:break-word;box-shadow:0 2px 5px rgba(0,0,0,.13);transition:transform .1s,filter .15s;user-select:none;-webkit-tap-highlight-color:transparent;}
+.sk-card.en{font-family:var(--font-en);font-size:14px;background:var(--card);color:var(--primary-deep);}
+.sk-card.zh{font-family:var(--font-sans);background:var(--card);color:var(--ink);}
+.sk-card.clickable{cursor:pointer;}
+.sk-card.clickable:active{transform:scale(.95);}
+.sk-card.blocked{filter:brightness(.82) saturate(.7);cursor:default;}
+.sk-card.take{animation:sk-take .28s forwards;}
+@keyframes sk-take{to{transform:translateY(70px) scale(.5);opacity:0;}}
+.stack-slot{margin:12px auto 0;max-width:430px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:8px;min-height:70px;}
+.stack-slot .ss-label{font-size:11px;color:var(--ink-3);text-align:center;margin-bottom:6px;}
+.stack-slot .ss-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.ss-cell{aspect-ratio:1/1.05;border:1.5px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;padding:2px;overflow:hidden;word-break:break-all;}
+.ss-cell.filled{border-style:solid;background:var(--primary-soft);color:var(--primary-deep);border-color:var(--primary);font-size:10.5px;animation:sk-pop .2s;}
+.ss-cell.filled.zh{color:var(--ink);}
+@keyframes sk-pop{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
+.ss-cell.clear{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);}
+.stack-foot{margin-top:10px;text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.6;}
+.stack-over .so-score{font-family:var(--font-en);font-size:40px;font-weight:800;color:var(--primary-deep);line-height:1.1;}
+.stack-over .so-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 20px;}
+.stack-over .so-grid div{background:var(--bg-soft);border-radius:10px;padding:9px 4px;}
+.stack-over .so-grid b{display:block;font-family:var(--font-en);font-size:17px;color:var(--ink);}
+.stack-over .so-grid span{font-size:11px;color:var(--ink-3);}
+.stack-over .so-btns{display:flex;gap:9px;justify-content:center;}
+.stack-over .so-btns .ghost{background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line);}
+@media(max-width:400px){.sk-card{font-size:11.5px}.sk-card.en{font-size:12.5px}.ss-cell{font-size:9.5px}.ss-cell.filled{font-size:9px}}
+
 .ctl-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
 .ctl{flex:1;min-width:120px;border:none;border-radius:var(--radius-sm);padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);color:#fff;background:var(--primary);display:flex;align-items:center;justify-content:center;gap:7px;}
 .ctl:active{filter:brightness(.95);}
@@ -603,6 +657,8 @@ input[type=range]{width:110px;accent-color:var(--primary);}
 <div id="learnedRoot"></div>
 <!-- 单词速配弹层 -->
 <div id="matchRoot"></div>
+<!-- 单词消消乐弹层 -->
+<div id="stackRoot"></div>
 <!-- 轻提示 -->
 <div class="toast" id="toast"></div>
 <!-- 点词释义气泡 -->
@@ -671,6 +727,7 @@ const store = {
   skipped:{},       // date -> [id] 当日跳过的句子（不计入学习内容）
   learnCursor:null, // {date, ids, index} 今日队列的最近学习位置，用于续学
   matchBest:0,      // 单词速配历史最高分
+  stackBest:0,      // 单词消消乐历史最高分
 };
 function loadStore(){
   try{
@@ -1323,6 +1380,213 @@ function openMatchGame(){
   MATCH.pool=matchPool;
   const root=$('#matchRoot'); if(!root) return;
   root.classList.add('show'); matchSetup();
+}
+
+// ============ 单词消消乐：抓大鹅式层叠三消 ============
+// 玩法：多层卡片堆叠，上层遮住下层，只能点「最上层无遮挡」的卡；点中的卡进底部暂存栏（7 格）；
+// 凑齐同一个词的 3 张卡（英文/中文混搭）即消除；暂存栏塞满且无法消除则失败，清空全部卡通关。
+const STACK={ cards:[], slot:[], pool:[], level:9, score:0, combo:0, maxCombo:0, cleared:0, total:0,
+  shuffleLeft:2, undoLeft:2, running:false, lock:false, startTs:0, timer:null, lastTaken:null };
+const STACK_LEVELS={ easy:{n:6,layers:3,label:'轻松',sub:'6 词 · 18 张'}, mid:{n:9,layers:4,label:'标准',sub:'9 词 · 27 张'}, hard:{n:12,layers:5,label:'挑战',sub:'12 词 · 36 张'} };
+function stackShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+// 生成牌堆：每词 3 张（1 英 + 2 中 或 2 英 + 1 中，随机），分多层网格堆叠，上层整体偏移遮住下层
+function buildStackDeck(level){
+  const cfg=STACK_LEVELS[level]||STACK_LEVELS.mid;
+  const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
+  if(pool.length<3) return [];
+  const cards=[]; let id=0;
+  pool.forEach(p=>{
+    const enFirst=Math.random()<0.5;
+    const faces=enFirst?['en','zh','zh']:['en','en','zh'];
+    stackShuffle(faces).forEach(f=>{
+      cards.push({ id:id++, key:p.en, face:f, text:f==='en'?p.en:p.zh, taken:false, x:0, y:0, layer:0 });
+    });
+  });
+  // 分层：各层用同一套网格基准对齐，层号越大越靠上、整体只做小幅偏移，
+  // 这样上层卡正好压住下层的同格卡，形成清晰的「上层亮 / 下层灰」层叠效果
+  const n=cards.length, L=cfg.layers;
+  const perLayer=Array.from({length:L},()=>[]);
+  cards.forEach((c,i)=>perLayer[i%L].push(c));
+  const maxPer=Math.max(...perLayer.map(g=>g.length),1);
+  // 至少 3×3 的近方形网格，避免行数=2 时行距过大、卡片分成上下两簇
+  const cols=Math.max(3,Math.ceil(Math.sqrt(maxPer)));
+  const rows=Math.max(3,Math.ceil(maxPer/cols));
+  const CW=58, CH=42, W=300, H=270;
+  const sx=cols>1?(W-CW)/(cols-1)*0.92:0, sy=rows>1?(H-CH)/(rows-1)*0.92:0;
+  const gw=(cols-1)*sx, gh=(rows-1)*sy;
+  const baseX=(W-CW-gw)/2, baseY=(H-CH-gh)/2;
+  perLayer.forEach((group,l)=>{
+    if(!group.length) return;
+    const offX=(l%2?1:-1)*Math.min(l,2)*6, offY=((l%3)-1)*Math.min(l,2)*5;
+    group.forEach((c,j)=>{
+      const r=Math.floor(j/cols), col=j%cols;
+      c.x=Math.max(2,Math.min(W-CW-2, baseX+col*sx+offX+(Math.random()*4-2)));
+      c.y=Math.max(2,Math.min(H-CH-2, baseY+r*sy+offY+(Math.random()*4-2)));
+      c.layer=l;
+    });
+  });
+  return stackShuffle(cards).map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与层顺序相关
+}
+// 是否被更上层的卡遮挡（矩形相交判定，逻辑坐标）
+function stackBlocked(card){
+  for(const o of STACK.cards){
+    if(o.taken||o.id===card.id||o.layer<=card.layer) continue;
+    if(Math.abs(o.x-card.x)<44 && Math.abs(o.y-card.y)<30) return true;
+  }
+  return false;
+}
+function stackDraw(){
+  const board=$('#stackBoard'); if(!board) return;
+  const live=STACK.cards.filter(c=>!c.taken);
+  board.innerHTML=live.map(c=>{
+    const blocked=stackBlocked(c);
+    return `<div class="sk-card ${c.face} ${blocked?'blocked':'clickable'}" data-id="${c.id}" style="left:${(c.x/300*100).toFixed(2)}%;top:${(c.y/270*100).toFixed(2)}%;z-index:${c.layer*100+c.id}">${esc(c.text)}</div>`;
+  }).join('');
+}
+function stackDrawSlot(){
+  const cells=$('#ssCells'); if(!cells) return;
+  let html='';
+  for(let i=0;i<7;i++){
+    const c=STACK.slot[i];
+    html+=c?`<div class="ss-cell filled ${c.face}" data-i="${i}">${esc(c.text)}</div>`:'<div class="ss-cell"></div>';
+  }
+  cells.innerHTML=html;
+}
+function stackHud(){
+  const t=$('#skTime'), s=$('#skScore'), c=$('#skCombo');
+  const secs=STACK.running?Math.floor((Date.now()-STACK.startTs)/1000):0;
+  if(t) t.textContent=secs+'s';
+  if(s) s.textContent=STACK.score;
+  if(c) c.textContent=STACK.cleared+'/'+STACK.total;
+  const sh=$('#skShuffle'), su=$('#skUndo');
+  if(sh){ sh.disabled=STACK.shuffleLeft<=0||!STACK.running; sh.textContent='🔀 打乱 ×'+STACK.shuffleLeft; }
+  if(su){ su.disabled=STACK.undoLeft<=0||!STACK.running||STACK.slot.length===0; su.textContent='↩ 撤回 ×'+STACK.undoLeft; }
+}
+function stackTake(id){
+  if(!STACK.running||STACK.lock) return;
+  const c=STACK.cards.find(x=>x.id===id&&!x.taken);
+  if(!c||stackBlocked(c)) return;
+  const el=$(`#stackBoard .sk-card[data-id="${id}"]`);
+  if(el) el.classList.add('take');
+  c.taken=true; STACK.slot.push(c); STACK.lastTaken=c;
+  cancelSpeech(); speak(c.text); // 点牌即朗读，强化记忆
+  stackDrawSlot();
+  // 检查是否有某个 key 凑齐 3 张
+  const cnt={}; STACK.slot.forEach(x=>cnt[x.key]=(cnt[x.key]||0)+1);
+  const fullKey=Object.keys(cnt).find(k=>cnt[k]>=3);
+  if(fullKey){
+    STACK.lock=true; stackHud();
+    setTimeout(()=>{
+      if(!STACK.running) return;
+      STACK.slot=STACK.slot.filter(x=>x.key!==fullKey);
+      STACK.cleared++; STACK.combo++; STACK.maxCombo=Math.max(STACK.maxCombo,STACK.combo);
+      STACK.score+=100+Math.min(STACK.combo-1,4)*25;
+      const word=STACK.pool.find(p=>p.en===fullKey); if(word) speak(word.en);
+      STACK.lock=false; stackDraw(); stackDrawSlot(); stackHud();
+      if(STACK.cards.every(x=>x.taken)&&STACK.slot.length===0) stackEnd(true);
+      else if(STACK.slot.length>=7) stackEnd(false);
+    },320);
+  }else{
+    stackDraw(); stackHud();
+    if(STACK.slot.length>=7) stackEnd(false); // 暂存栏塞满且无三张可消 → 失败
+  }
+}
+function stackUndo(){
+  if(!STACK.running||STACK.lock||STACK.undoLeft<=0||STACK.slot.length===0) return;
+  const c=STACK.slot.pop(); c.taken=false; STACK.undoLeft--;
+  stackDraw(); stackDrawSlot(); stackHud();
+}
+function stackReshuffle(){
+  if(!STACK.running||STACK.lock||STACK.shuffleLeft<=0) return;
+  const live=STACK.cards.filter(c=>!c.taken);
+  const xs=stackShuffle(live.map(c=>c.x)), ys=stackShuffle(live.map(c=>c.y));
+  live.forEach((c,i)=>{ c.x=xs[i]; c.y=ys[i]; });
+  STACK.shuffleLeft--; stackDraw(); stackHud();
+}
+function stackSetup(){
+  const root=$('#stackRoot'); if(!root) return;
+  STACK.running=false;
+  root.innerHTML=`<div class="stack-sheet">
+    <div class="match-top"><div class="t">🪿 单词消消乐</div><button class="close-btn" id="stClose" title="关闭">✕</button></div>
+    <div class="stack-setup">
+      <div class="ss-ico">🪿</div>
+      <h2>层叠三消 · 边玩边记</h2>
+      <p>点最上层没被挡住的卡片送入下方格子，凑齐同一个单词的 <b>3 张卡（英文 + 中文）</b> 就消除。<br>格子满 7 个且消不掉就失败，清空全部卡片通关。<br><span style="color:var(--ink-3);font-size:12px">每点一张卡都会朗读，不计时压力，慢慢想。</span></p>
+      <div class="ss-lv" id="stLv">
+        ${Object.entries(STACK_LEVELS).map(([k,v])=>`<button data-v="${k}" class="${k===(STACK.level||'mid')?'on':''}">${v.label}<small>${v.sub}</small></button>`).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--ink-3);margin-bottom:14px">历史最高 <b style="color:var(--primary-deep)">${Number(store.stackBest||0)}</b> 分</div>
+      <button class="match-big-btn" id="stStart">开始游戏</button>
+    </div>
+  </div>`;
+  $('#stClose').onclick=closeStackGame;
+  $$('#stLv button').forEach(b=>b.onclick=()=>{ $$('#stLv button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
+  $('#stStart').onclick=()=>{
+    STACK.level=(($('#stLv button.on')||{}).dataset||{}).v||'mid';
+    stackBegin();
+  };
+}
+function stackBegin(){
+  const root=$('#stackRoot'); if(!root) return;
+  const deck=buildStackDeck(STACK.level);
+  if(!deck.length){ toast('词库不足，无法开局'); return; }
+  STACK.cards=deck; STACK.slot=[]; STACK.total=deck.length/3; STACK.cleared=0;
+  STACK.score=0; STACK.combo=0; STACK.maxCombo=0; STACK.shuffleLeft=2; STACK.undoLeft=2;
+  STACK.lock=false; STACK.lastTaken=null; STACK.running=true; STACK.startTs=Date.now();
+  root.innerHTML=`<div class="stack-sheet">
+    <div class="match-top"><div class="t">🪿 单词消消乐</div><button class="close-btn" id="stClose" title="退出">✕</button></div>
+    <div class="stack-hud">
+      <div class="sh"><div class="sh-l">用时</div><div class="sh-v" id="skTime">0s</div></div>
+      <div class="sh"><div class="sh-l">得分</div><div class="sh-v" id="skScore">0</div></div>
+      <div class="sh"><div class="sh-l">已消</div><div class="sh-v" id="skCombo">0/${STACK.total}</div></div>
+    </div>
+    <div class="stack-tools">
+      <button id="skShuffle">🔀 打乱 ×2</button>
+      <button id="skUndo">↩ 撤回 ×2</button>
+    </div>
+    <div class="stack-board" id="stackBoard"></div>
+    <div class="stack-slot"><div class="ss-label">暂存栏 · 满 7 格失败</div><div class="ss-cells" id="ssCells"></div></div>
+    <div class="stack-foot">点亮的卡可点 · 灰卡被上层挡住 · 凑同一词的 3 张即消除</div>
+  </div>`;
+  $('#stClose').onclick=closeStackGame;
+  $('#stackBoard').onclick=(e)=>{ const el=e.target.closest('.sk-card.clickable'); if(el) stackTake(Number(el.dataset.id)); };
+  $('#skShuffle').onclick=stackReshuffle;
+  $('#skUndo').onclick=stackUndo;
+  stackDraw(); stackDrawSlot(); stackHud();
+  clearInterval(STACK.timer);
+  STACK.timer=setInterval(()=>{ if(STACK.running) stackHud(); },1000);
+}
+function stackEnd(win){
+  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech();
+  const secs=Math.floor((Date.now()-STACK.startTs)/1000);
+  if(win) STACK.score+=Math.max(0,300-secs*2)+STACK.undoLeft*20+STACK.shuffleLeft*20; // 通关奖励
+  const score=STACK.score, best=Number(store.stackBest||0), isNew=score>best;
+  if(isNew){ store.stackBest=score; saveStore(); }
+  const root=$('#stackRoot');
+  root.innerHTML=`<div class="stack-sheet"><div class="stack-setup" style="margin-top:14vh">
+    <div class="so-ico">${win?(isNew?'🏆':'🎉'):'😵'}</div>
+    <h2>${win?(isNew?'新纪录！全部消除':'通关啦！'):'暂存栏满了'}</h2>
+    <p>${win?'真棒，所有卡片都消掉了！':'再试一次，优先消上层的卡、留意同一词的英中文。'}</p>
+    <div class="so-score">${score}</div>
+    ${isNew?'<div style="font-size:12px;color:var(--warn);font-weight:700;margin-top:6px">🎉 刷新最高纪录</div>':''}
+    <div class="so-grid">
+      <div><b>${STACK.cleared}/${STACK.total}</b><span>消除词组</span></div>
+      <div><b>×${STACK.maxCombo}</b><span>最高连击</span></div>
+      <div><b>${secs}s</b><span>用时</span></div>
+    </div>
+    <div class="so-btns"><button class="match-big-btn" id="stAgain">再来一局</button><button class="match-big-btn ghost" id="stClose2" style="background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line)">关闭</button></div>
+  </div></div>`;
+  $('#stAgain').onclick=stackSetup;
+  $('#stClose2').onclick=closeStackGame;
+}
+function closeStackGame(){
+  STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech();
+  const root=$('#stackRoot'); if(root){ root.classList.remove('show'); root.innerHTML=''; }
+}
+function openStackGame(){
+  if(!matchPool) matchPool=buildMatchPool();
+  const root=$('#stackRoot'); if(!root) return;
+  root.classList.add('show'); stackSetup();
 }
 
 // ---------- 语音识别 + 词级对齐 + 音素反馈 ----------
@@ -2247,6 +2511,12 @@ function renderHome(view){
         <div class="me-desc">中英配对 · 点对自动换新词 · 最高 ${Number(store.matchBest||0)} 分</div></div>
       <button class="me-go" id="btnMatch">开始</button>
     </div>
+    <div class="stack-entry" id="stackEntry">
+      <div class="se-ico">🪿</div>
+      <div class="se-body"><div class="se-title">单词消消乐 <span class="se-badge">层叠三消</span></div>
+        <div class="se-desc">抓大鹅玩法 · 三张同词消除 · 最高 ${Number(store.stackBest||0)} 分</div></div>
+      <button class="se-go" id="btnStack">开始</button>
+    </div>
 
     <!-- ③ 练习天数 -->
     <div class="home-block hb-days">
@@ -2276,6 +2546,7 @@ function renderHome(view){
   bindSentenceCards(view);
   bindWordCards(view);
   const matchBtn=$('#btnMatch'); if(matchBtn) matchBtn.onclick=openMatchGame;
+  const stackBtn=$('#btnStack'); if(stackBtn) stackBtn.onclick=openStackGame;
   // 今日短句 / 挑战长句默认折叠，点标题展开/收起
   const bindFold=(titleSel, bodySel)=>{
     const title=$(titleSel), body=$(bodySel);
@@ -2525,6 +2796,7 @@ const HELP_STEPS = {
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档首次下载约 36MB 后离线可用，音质自然、人名也念得准；想要更好音质可切到高音质档（约 82MB，8 音色）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，像抓大鹅一样：点最上层没被挡住的卡片送进下方格子，凑齐同一个单词的 3 张卡（英文+中文）就消除，全部清空即通关。格子满 7 个消不掉就失败。有「打乱」和「撤回」各 2 次道具，每点一张卡都会朗读该词，不计时压力。可选轻松/标准/挑战三档难度，最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'添加到主屏幕（可选）', s:'Safari 底部「分享」→「添加到主屏幕」，之后像 App 一样全屏打开。换图标需先删除旧图标再重新添加。'},
   ],
@@ -2536,6 +2808,7 @@ const HELP_STEPS = {
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档联网下载约 36MB 后即可离线使用，音质自然、人名也念得准；追求更好音质可切高音质档（约 82MB）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，像抓大鹅一样：点最上层没被挡住的卡片送进下方格子，凑齐同一个单词的 3 张卡（英文+中文）就消除，全部清空即通关。格子满 7 个消不掉就失败。有「打乱」和「撤回」各 2 次道具，每点一张卡都会朗读该词，不计时压力。可选轻松/标准/挑战三档难度，最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'听不清 / 识别不准', s:'靠近麦克风、减少背景噪音；说话保持正常语速。识别是按词比对打分，读完整句效果最好。'},
     {t:'添加到主屏幕（可选）', s:'浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开（菜单位置因浏览器而异）。'},
