@@ -444,6 +444,8 @@ nav.tabbar{
 .stack-pill.progress{background:#cdf36a;color:#2b4324;}
 .stack-pill.time{background:#ffc260;color:#5a3410;min-width:92px;}
 .stack-pill.gear{background:#dcf47b;color:#38512d;min-width:44px;width:44px;padding:8px 0;font-size:19px;cursor:pointer;}
+.stack-pill.hint{background:#ffd9e6;color:#c2295c;min-width:44px;width:44px;padding:8px 0;font-size:18px;cursor:pointer;}
+.stack-pill.hint:disabled{background:#ead9df;color:#b08a98;cursor:default;}
 .stack-play-sheet .stack-close{margin-left:auto;width:38px;height:38px;border:none;border-radius:50%;background:rgba(255,255,255,.72);color:#6a5b45;font-size:18px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .stack-level-mini{position:relative;z-index:6;max-width:520px;margin:0 auto 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#6a5638;}
 .stack-level-mini b{color:#3d6b3a;}
@@ -457,9 +459,11 @@ nav.tabbar{
 .sk-card .sk-text,.sk-card.en .sk-text,.sk-card.zh .sk-text{max-width:100%;font-size:clamp(9.5px,2.5vw,12px);font-weight:800;line-height:1.12;color:#242424;font-family:var(--font-sans);}
 .sk-card.en .sk-text{font-family:var(--font-en);}
 .sk-card.clickable:active{transform:rotate(var(--rot,0deg)) scale(.94);}
-.sk-card.blocked{background:linear-gradient(180deg,#dedede,#c9c9c9);border-color:rgba(70,70,70,.16);color:#5c5c5c;filter:none;box-shadow:0 4px 0 rgba(70,70,70,.16),0 7px 12px rgba(50,50,50,.16);}
-.sk-card.blocked .sk-text{color:#5c5c5c;}
-.sk-card.blocked .sk-ico{filter:grayscale(1);opacity:.72;}
+.sk-card.blocked{background:linear-gradient(180deg,#f3ecdc,#e7dcc4);border-color:rgba(120,95,60,.28);border-style:dashed;color:#6b5c44;filter:none;box-shadow:0 3px 0 rgba(112,84,48,.12),0 5px 9px rgba(62,43,20,.12);}
+.sk-card.blocked .sk-text{color:#5b4c36;}
+.sk-card.blocked .sk-ico{filter:grayscale(.55);opacity:.8;}
+.sk-card.hint{outline:3px solid #ff5b8a;outline-offset:1px;animation:sk-hint .6s ease-in-out infinite alternate;z-index:9999!important;}
+@keyframes sk-hint{from{box-shadow:0 0 0 0 rgba(255,91,138,.6);}to{box-shadow:0 0 0 7px rgba(255,91,138,0);}}
 .stack-play-sheet .stack-tools{position:relative;z-index:6;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;}
 .stack-play-sheet .stack-tools button{border:none;border-radius:999px;background:#8fd44f;color:#fff;font-size:12.5px;font-weight:900;padding:10px 3px;box-shadow:0 4px 0 #5fa532;letter-spacing:.2px;}
 .stack-play-sheet .stack-tools button#skShop{background:#ffb43f;box-shadow:0 4px 0 #da831c;}
@@ -1807,7 +1811,7 @@ function openMatchGame(){
 // 玩法：多层卡片堆叠，上层遮住下层，只能点「最上层无遮挡」的卡；点中的卡进底部暂存栏（7 格）；
 // 凑齐同一个词的 3 张卡（英文/中文混搭）即消除；暂存栏塞满且无法消除则失败，清空全部卡通关。
 const STACK={ cards:[], slot:[], pool:[], levelIdx:1, cfg:null, level:'easy', score:0, combo:0, maxCombo:0, cleared:0, total:0,
-  shuffleLeft:2, undoLeft:2, addLeft:1, running:false, lock:false, startTs:0, deadline:0, limit:240, timer:null, lastTaken:null,
+  shuffleLeft:2, undoLeft:2, addLeft:1, hintLeft:3, running:false, lock:false, startTs:0, deadline:0, limit:240, timer:null, lastTaken:null,
   shopOpen:false, shopTs:0 };
 // 30 关闯关地图：三章各 10 关，章内词数/层数递增；星级按用时评定，通关后解锁下一关
 const STACK_CHAPTERS=[
@@ -1838,9 +1842,10 @@ function stackProgress(){
 }
 function stackStars(secs,par){ return secs<=par*0.6?3:(secs<=par?2:1); }
 function stackShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-// 生成牌堆（抓大鹅 / 羊了个羊式）：每词 3 张（英中混搭）→ 整副牌彻底洗牌 → 随机落到卡位。
-// 关键：牌面与卡位解耦，洗牌在后、落位在前，这样同一个词的 3 张卡会分散到不同层/不同位置，
-// 而不是像旧版那样按 i%层 分层、同词 3 张垂直对齐叠在一列（挖一张即可连消，失去乱序趣味）。
+// 生成牌堆（抓大鹅 / 羊了个羊式，可玩性优先版）：
+//   卡位仍是金字塔乱堆（底层多、上层错位压盖、每局位置全随机），
+//   但同一词的 3 张卡被分到【同一层或相邻层】——清掉上面一两层就能凑齐，
+//   不再出现"隔好几层、被压住点不到、找不到同组"的劝退情况。
 function buildStackDeck(level){
   let cfg;
   if(typeof level==='number') cfg=stackLevelCfg(level);
@@ -1848,40 +1853,27 @@ function buildStackDeck(level){
   else cfg=stackLevelCfg(({easy:1,mid:11,hard:21}[level])||1);
   const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
   if(pool.length<3) return [];
-  // 1) 生成卡池：每词 3 张，英中混搭（1英2中 或 2英1中）
-  const cards=[]; let id=0;
-  pool.forEach(p=>{
-    const enFirst=Math.random()<0.5;
-    const faces=enFirst?['en','zh','zh']:['en','en','zh'];
-    stackShuffle(faces).forEach(f=>{
-      cards.push({ id:id++, key:p.en, face:f, text:f==='en'?p.en:p.zh, icon:wordIcon(p.en,p.zh), taken:false, x:0, y:0, layer:0 });
-    });
-  });
-  // 2) 整副牌彻底洗牌（Fisher-Yates）——这是抓大鹅保证"每次都乱、同类分散"的核心步骤
-  const deck=stackShuffle(cards);
-  // 3) 生成真正乱堆的卡位：底层随机撒开、上层从下层错位压上去，每局位置全变，没有网格感
-  const n=deck.length, L=cfg.layers;
+  const L=cfg.layers, total=pool.length*3;
   const CW=58, CH=42, W=300, H=270;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const rand=(a,b)=>a+Math.random()*(b-a);
-  // 3a) 金字塔分层：底层权重最大、顶层最小（底层多、顶层少，像一堆卡片）
+  // 1) 金字塔卡位：底层权重最大、顶层最小；同层随机撒开、上层从下层错位压上去
   const weights=[]; for(let l=0;l<L;l++) weights.push(L-l);
   const wsum=weights.reduce((a,b)=>a+b,0);
-  let counts=weights.map(w=>Math.max(2,Math.round(n*w/wsum)));
-  let diff=n-counts.reduce((a,b)=>a+b,0), guard=0;
-  while(diff!==0 && guard++<500){
-    const idx=diff>0 ? (guard%L) : (L-1-(guard%L)); // 少了从底层补、多了从顶层减
+  let counts=weights.map(w=>Math.max(2,Math.round(total*w/wsum)));
+  let diff=total-counts.reduce((a,b)=>a+b,0), guard=0;
+  while(diff!==0 && guard++<1000){
+    const idx=diff>0 ? (guard%L) : (L-1-(guard%L));
     if(diff>0){ counts[idx]++; diff--; }
     else if(counts[idx]>2){ counts[idx]--; diff++; }
   }
-  // 3b) 底层拒绝采样：尽量分散但不排成网格，允许边缘轻微相接；上层围绕下层锚点随机错位叠放
   const slots=[]; let prevSlots=[];
   for(let l=0;l<L;l++){
     const cnt=counts[l], layerSlots=[];
     if(l===0){
       for(let j=0;j<cnt;j++){
         let best=null, bestD=-1;
-        for(let t=0;t<90;t++){
+        for(let t=0;t<80;t++){
           const p={x:clamp(rand(4,W-CW-4),2,W-CW-2), y:clamp(rand(6,H-CH-6),2,H-CH-2)};
           let d=layerSlots.length?Infinity:999;
           for(const q of layerSlots) d=Math.min(d,Math.hypot((p.x-q.x)*0.9,p.y-q.y));
@@ -1903,9 +1895,33 @@ function buildStackDeck(level){
     layerSlots.forEach(s=>slots.push({x:s.x,y:s.y,layer:l}));
     prevSlots=layerSlots;
   }
-  // 4) 洗好的牌按顺序填入卡位：同类因洗牌分散；每次调用卡位都重新随机，同关重玩位置也全变
-  deck.forEach((c,i)=>{ if(slots[i]){ c.x=slots[i].x; c.y=slots[i].y; c.layer=slots[i].layer; } });
-  return deck.map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与生成顺序相关
+  // 2) 关键：把卡位切成一组组"相邻层的三连位"，每组交给同一个词。
+  //    优先同层、不够才跨相邻层；同组内尽量拉开距离，避免三张完全叠在一起点不到。
+  const rest=stackShuffle(slots.map((s,i)=>({...s,i})));
+  const triples=[];
+  while(rest.length){
+    const anchor=rest.shift();
+    let cand=rest.filter(s=>s.layer===anchor.layer);
+    if(cand.length<2) cand=rest.filter(s=>Math.abs(s.layer-anchor.layer)<=1);
+    if(cand.length<2) cand=rest;
+    cand=cand.slice().sort((a,b)=>Math.hypot(b.x-anchor.x,b.y-anchor.y)-Math.hypot(a.x-anchor.x,a.y-anchor.y));
+    const pick=cand.slice(0,2);
+    triples.push([anchor,...pick]);
+    pick.forEach(p=>{ const k=rest.findIndex(s=>s.i===p.i); if(k>=0) rest.splice(k,1); });
+  }
+  // 3) 每个词的 3 张卡（英中混搭）填进该词的三连位；id 打乱避免与生成顺序相关
+  const deck=[];
+  pool.forEach((p,wi)=>{
+    const enFirst=Math.random()<0.5;
+    const faces=stackShuffle(enFirst?['en','zh','zh']:['en','en','zh']);
+    const group=triples[wi]||[];
+    faces.forEach((f,j)=>{
+      const slot=group[j]||{x:W/2,y:H/2,layer:0};
+      deck.push({id:deck.length, key:p.en, face:f, text:f==='en'?p.en:p.zh,
+        icon:wordIcon(p.en,p.zh), taken:false, x:slot.x, y:slot.y, layer:slot.layer});
+    });
+  });
+  return stackShuffle(deck);
 }
 // 卡片展示文案：去掉词性前缀，像参考图一样只露出单词/中文；匹配仍用原始 key
 function stackFaceText(c){
@@ -1975,10 +1991,11 @@ function stackHud(){
   if(s) s.textContent=STACK.score;
   if(c) c.textContent=STACK.cleared+'/'+STACK.total;
   if(p) p.textContent=Math.round((STACK.total?STACK.cleared/STACK.total:0)*100)+'%';
-  const sh=$('#skShuffle'), su=$('#skUndo'), sa=$('#skTimeBoost'), sp=$('#skShop');
+  const sh=$('#skShuffle'), su=$('#skUndo'), sa=$('#skTimeBoost'), sp=$('#skShop'), hi=$('#skHint');
   if(sh){ sh.disabled=STACK.shuffleLeft<=0||!STACK.running; sh.textContent='打乱 '+STACK.shuffleLeft; }
   if(su){ su.disabled=STACK.undoLeft<=0||!STACK.running||STACK.slot.length===0; su.textContent='撤回 '+STACK.undoLeft; }
   if(sa){ sa.disabled=STACK.addLeft<=0||!STACK.running; sa.textContent='加时 '+STACK.addLeft; }
+  if(hi){ hi.disabled=STACK.hintLeft<=0||!STACK.running; hi.textContent='💡 '+STACK.hintLeft; }
   if(sp) sp.textContent='商店 💰'+(Number(store.stackCoins)||0);
 }
 function stackAddTime(){
@@ -1996,6 +2013,7 @@ function stackShopHtml(){
         <button data-buy="shuffle">🔀<b>打乱 +1</b><span>60 金币</span></button>
         <button data-buy="time">⏱️<b>加时 +1</b><span>80 金币</span></button>
         <button data-buy="undo">↩️<b>撤回 +1</b><span>100 金币</span></button>
+        <button data-buy="hint">💡<b>提示 +1</b><span>50 金币</span></button>
       </div>
     </div>
   </div>`;
@@ -2015,13 +2033,14 @@ function closeStackShop(){
   STACK.shopOpen=false; STACK.shopTs=0; stackHud();
 }
 function buyStackItem(type){
-  const price={shuffle:60,time:80,undo:100}[type]; if(!price) return;
+  const price={shuffle:60,time:80,undo:100,hint:50}[type]; if(!price) return;
   const coins=Number(store.stackCoins)||0;
   if(coins<price){ toast('金币不够，通关可以赚金币'); return; }
   store.stackCoins=coins-price; saveStore();
   if(type==='shuffle') STACK.shuffleLeft++;
   else if(type==='time') STACK.addLeft++;
   else if(type==='undo') STACK.undoLeft++;
+  else if(type==='hint') STACK.hintLeft++;
   playSfx('button'); toast('购买成功！'); closeStackShop(); stackHud();
 }
 function stackTake(id){
@@ -2059,15 +2078,58 @@ function stackUndo(){
   const c=STACK.slot.pop(); c.taken=false; STACK.undoLeft--; playSfx('button');
   stackDraw(); stackDrawSlot(); stackHud();
 }
+// 提示：找一组"未取3张齐全"或"暂存栏已有、牌面剩余可点"的同词卡，高亮牌面上的卡几秒
+function stackHint(){
+  if(!STACK.running||STACK.lock||STACK.hintLeft<=0) return;
+  const live=STACK.cards.filter(c=>!c.taken);
+  const inSlot={}; STACK.slot.forEach(c=>inSlot[c.key]=(inSlot[c.key]||0)+1);
+  const byKey={}; live.forEach(c=>{ (byKey[c.key]=byKey[c.key]||[]).push(c); });
+  // 优先：该词3张都还在牌面且全部可点（未遮挡）——点了就能直接消
+  // 其次：暂存栏已有该词，牌面剩余张数 = 3-暂存数，且这些卡可点
+  let pick=null, pickScore=-1;
+  Object.keys(byKey).forEach(k=>{
+    const g=byKey[k], need=3-(inSlot[k]||0);
+    if(need<=0||g.length<need) return;
+    const free=g.filter(c=>!stackBlocked(c));
+    if(free.length<need) return;
+    // 分越高越优先：牌面全齐(need=3) > 暂存已有补齐；可点张数多优先
+    const score=(need===3?100:0)+(3-need)*30+free.length;
+    if(score>pickScore){ pickScore=score; pick={key:k, cards:free.slice(0,need)}; }
+  });
+  STACK.hintLeft--; playSfx('button');
+  if(pick){
+    const word=STACK.pool.find(p=>p.en===pick.key);
+    const ids=pick.cards.map(c=>c.id);
+    $$('#stackBoard .sk-card').forEach(el=>{ if(ids.includes(Number(el.dataset.id))) el.classList.add('hint'); });
+    toast(`💡 点这几张「${word?(word.en+' / '+word.zh):pick.key}」就能消除`);
+    clearTimeout(STACK.hintTimer);
+    STACK.hintTimer=setTimeout(()=>$$('#stackBoard .sk-card.hint').forEach(el=>el.classList.remove('hint')),3200);
+  }else{
+    // 没有可直接补齐的组：高亮任意一组同词里可点的卡，引导玩家先清它们的遮挡
+    const k=Object.keys(byKey).sort((a,b)=>byKey[b].length-byKey[a].length)[0];
+    if(k){
+      const free=byKey[k].filter(c=>!stackBlocked(c));
+      const ids=(free.length?free:byKey[k]).slice(0,3).map(c=>c.id);
+      $$('#stackBoard .sk-card').forEach(el=>{ if(ids.includes(Number(el.dataset.id))) el.classList.add('hint'); });
+      toast('💡 先点发光的卡，把它们凑成一组');
+      clearTimeout(STACK.hintTimer);
+      STACK.hintTimer=setTimeout(()=>$$('#stackBoard .sk-card.hint').forEach(el=>el.classList.remove('hint')),3200);
+    }else toast('💡 这组已经凑齐啦，看看暂存栏');
+  }
+  stackHud();
+}
 function stackReshuffle(){
   if(!STACK.running||STACK.lock||STACK.shuffleLeft<=0) return;
   const live=STACK.cards.filter(c=>!c.taken);
-  // 抓大鹅式洗牌：卡位（x,y,layer）作为整体打乱后重新分发到未取的牌上，
-  // 牌面与词不变、暂存栏不动 —— 每词仍是 3 张、牌局始终可解。
-  // 旧版把 x、y 分开洗牌会坐标错配（上层跑到下层、卡跑到边界外），已修复。
-  const seats=stackShuffle(live.map(c=>({x:c.x,y:c.y,layer:c.layer})));
-  live.forEach((c,i)=>{ c.x=seats[i].x; c.y=seats[i].y; c.layer=seats[i].layer; });
-  STACK.shuffleLeft--; playSfx('button'); stackDraw(); stackHud();
+  // 可玩性版洗牌：保持每张卡的层级不变（同组词仍在相近层），只在同层内重排坐标。
+  // 这样"打乱"仍有新鲜感，又不会把同一词的 3 张卡打散到天南地北而找不到。
+  const byLayer={};
+  live.forEach(c=>{ (byLayer[c.layer]=byLayer[c.layer]||[]).push(c); });
+  Object.keys(byLayer).forEach(l=>{
+    const g=byLayer[l], seats=stackShuffle(g.map(c=>({x:c.x,y:c.y})));
+    g.forEach((c,i)=>{ c.x=seats[i].x; c.y=seats[i].y; });
+  });
+  STACK.shuffleLeft--; playSfx('button'); toast('已打乱位置'); stackDraw(); stackHud();
 }
 function stackSetup(){
   const root=$('#stackRoot'); if(!root) return;
@@ -2097,7 +2159,7 @@ function stackSetup(){
         ${STACK_CHAPTERS.map((c,i)=>`<button data-c="${i}" class="${i===chap?'on':''}">${c.icon} ${c.name}<small>${c.sub}</small></button>`).join('')}
       </div>
       <div class="sl-grid" id="stGrid">${levels}</div>
-      <div class="sl-tip">每通过一关解锁下一关 · 用时越短星级越高（★★★ ≤ 目标秒数的 60%）<br>点亮的卡可点 · 灰卡被上层挡住 · 凑同一词的 3 张英/中卡即消除 · 暂存栏满 7 格失败<br>历史最高 <b style="color:var(--primary-deep)">${Number(store.stackBest||0)}</b> 分</div>
+      <div class="sl-tip">每通过一关解锁下一关 · 用时越短星级越高（★★★ ≤ 目标秒数的 60%）<br>💡同一词的 3 张卡放在相近层，凑齐即消 · 找不到点💡提示会发光标出 · 暂存栏满 7 格失败<br>历史最高 <b style="color:var(--primary-deep)">${Number(store.stackBest||0)}</b> 分</div>
     </div>
   </div>`;
   $('#stClose').onclick=closeStackGame;
@@ -2117,7 +2179,7 @@ function stackBegin(idx){
   if(!deck.length){ toast('词库不足，无法开局'); return; }
   STACK.cards=deck; STACK.slot=[]; STACK.total=deck.length/3; STACK.cleared=0;
   STACK.score=0; STACK.combo=0; STACK.maxCombo=0;
-  STACK.shuffleLeft=cfg.shuffle; STACK.undoLeft=cfg.undo; STACK.addLeft=cfg.add||1;
+  STACK.shuffleLeft=cfg.shuffle; STACK.undoLeft=cfg.undo; STACK.addLeft=cfg.add||1; STACK.hintLeft=3;
   STACK.limit=cfg.limit||240; STACK.deadline=Date.now()+STACK.limit*1000;
   STACK.shopOpen=false; STACK.shopTs=0;
   STACK.lock=false; STACK.lastTaken=null; STACK.running=true; STACK.startTs=Date.now();
@@ -2125,6 +2187,7 @@ function stackBegin(idx){
     <div class="stack-topbar">
       <div class="stack-pill progress" id="skProgress">0%</div>
       <div class="stack-pill time" id="skTime">4:00</div>
+      <button class="stack-pill hint" id="skHint" title="提示一组可消的卡">💡 3</button>
       <button class="stack-pill gear" id="skHelp" title="玩法说明">⚙</button>
       <button class="stack-close" id="stClose" title="退出">✕</button>
     </div>
@@ -2145,10 +2208,11 @@ function stackBegin(idx){
     <div class="stack-slot"><div class="ss-label">暂存栏 · 满 7 格失败</div><div class="ss-cells" id="ssCells"></div></div>
   </div>`;
   $('#stClose').onclick=closeStackGame;
-  $('#skHelp').onclick=()=>toast('点最上层没被压住的卡；凑齐同一词的 3 张就消除；灰卡被压住，先清上面的。');
+  $('#skHelp').onclick=()=>toast('同一词的 3 张卡已放在相近层：点没被压住的卡，凑齐 3 张即消。找不到就点💡提示，会发光标出能消的一组。');
   $('#stackBoard').onclick=(e)=>{ const el=e.target.closest('.sk-card.clickable'); if(el) stackTake(Number(el.dataset.id)); };
   $('#skShuffle').onclick=stackReshuffle;
   $('#skUndo').onclick=stackUndo;
+  $('#skHint').onclick=stackHint;
   $('#skTimeBoost').onclick=stackAddTime;
   $('#skShop').onclick=openStackShop;
   stackDraw(); stackDrawSlot(); stackHud();
@@ -3451,7 +3515,7 @@ const HELP_STEPS = {
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。同一词的 3 张卡放在相近层（不是隔好几层），点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'添加到主屏幕（可选）', s:'Safari 底部「分享」→「添加到主屏幕」，之后像 App 一样全屏打开。换图标需先删除旧图标再重新添加。'},
   ],
@@ -3464,7 +3528,7 @@ const HELP_STEPS = {
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页「单词学习」里点「单词消消乐」→ 选关开局。同一词的 3 张卡放在相近层（不是隔好几层），点没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。找不到同组词时点顶部💡提示，会发光标出能消的一组（每关 3 次，可在商店用金币加购）。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'听不清 / 识别不准', s:'靠近麦克风、减少背景噪音；说话保持正常语速。识别是按词比对打分，读完整句效果最好。'},
     {t:'添加到主屏幕（可选）', s:'浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开（菜单位置因浏览器而异）。'},
