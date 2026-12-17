@@ -439,6 +439,40 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     }
   }
 
+  // 情景理解卡：入口、画面插画、中文讲解、使用场景、关键词、翻句、关闭
+  go('#/home'); await sleep(80);
+  try {
+    results['句子卡片有情景理解入口'] = document.querySelectorAll('#view .scene-btn').length > 0
+      && !!document.querySelector('#view [data-scene]');
+    const sb = document.querySelector('#view .scene-btn');
+    if (sb) {
+      sb.click(); await sleep(70);
+      results['情景卡可打开'] = document.querySelector('#sceneRoot').classList.contains('show')
+        && !!document.querySelector('#sceneRoot .scene-hero')
+        && !!document.querySelector('#sceneRoot .scene-illu');
+      results['情景卡含画面插画与分类'] = /[\u{1F300}-\u{1FAFF}]/u.test(document.querySelector('#sceneRoot .scene-illu').textContent)
+        && !!document.querySelector('#sceneRoot .scene-scenetag');
+      results['情景卡含讲解与使用场景'] = /这句话在说什么/.test(document.querySelector('#sceneRoot').textContent)
+        && /什么时候用/.test(document.querySelector('#sceneRoot').textContent)
+        && document.querySelectorAll('#sceneRoot .scene-step').length >= 1;
+      results['情景卡有听整句与去跟读'] = !!document.querySelector('#scListen') && !!document.querySelector('#scPrac');
+      const kwCount = document.querySelectorAll('#sceneRoot .sc-word').length;
+      results['情景卡关键词数合理'] = kwCount <= 5; // 0~5 均可（部分句子词库无匹配）
+      if (document.querySelector('#scNext')) {
+        const before = document.querySelector('#sceneRoot .scene-en').textContent;
+        document.querySelector('#scNext').click(); await sleep(50);
+        results['情景卡可翻到下一句'] = document.querySelector('#sceneRoot .scene-en').textContent !== before;
+      }
+      if (document.querySelector('#scClose')) {
+        document.querySelector('#scClose').click(); await sleep(40);
+      }
+      results['情景卡可关闭'] = !document.querySelector('#sceneRoot').classList.contains('show');
+    }
+    // 关键词生成函数：给出有释义的实词
+    const kwFn = window.eval(`(function(){var r=sceneKeywords({en:'Could you say that again more slowly, please?',cat:'daily'});return r.map(function(k){return k.en;});})()`);
+    results['关键词提取跳过虚词'] = Array.isArray(kwFn) && kwFn.indexOf('you') < 0 && kwFn.indexOf('that') < 0 && kwFn.length > 0;
+  } catch (e) { results['情景卡可打开'] = false; errors.push('scene card: ' + e.message); }
+
   // 已学内容弹层（录音后已有 progress 记录）
   go('#/home'); await sleep(80);
   const learnedBtn = document.querySelector('#btnLearned');
@@ -617,6 +651,13 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['打开跟读弹层'] === true &&
     results['录音后结果渲染'] === true &&
     results['已学内容弹层可打开'] === true &&
+    results['句子卡片有情景理解入口'] === true &&
+    results['情景卡可打开'] === true &&
+    results['情景卡含画面插画与分类'] === true &&
+    results['情景卡含讲解与使用场景'] === true &&
+    results['情景卡有听整句与去跟读'] === true &&
+    results['情景卡可关闭'] === true &&
+    results['关键词提取跳过虚词'] === true &&
     results['今日新词卡带可爱图标'] === true &&
     results['游戏音效开关存在且默认开启'] === true &&
     results['游戏音效可关闭'] === true &&
