@@ -3294,7 +3294,7 @@ function renderMore(view){
         <div class="of-item" id="ofTts"><span>🔊 神经语音包 · 约 82MB</span><b>未就绪</b></div>
       </div>
       <button class="btn-offline-prep" id="btnOfflinePrep">🚀 一键准备离线</button>
-      <div class="hint-line" style="margin:9px 2px 0">准备好后，飞行模式下也能打开网页、学习句子、跟读（用系统语音或本地模型）和玩单词游戏。中文讲解、图标、音效都是离线的。</div>
+      <div class="hint-line" style="margin:9px 2px 0"><b>只需准备一次</b>：网页和模型会一直存在手机里，关掉重开、下次坐飞机都不用再下载（除非你清除浏览器数据）。准备好后飞行模式下可照常打开网页、学习句子、跟读和玩单词游戏；中文讲解、图标、音效都是离线的。</div>
     </div>
 
     <div class="section-title">⚙️ 朗读设置</div>
@@ -3689,7 +3689,26 @@ function startReminderLoop(){
 }
 
 // ---------- 离线准备 ----------
-const OFFLINE = { swReady:false, cacheCount:0, webReady:false, asrReady:false, ttsReady:false, preparing:false };
+const OFFLINE = { swReady:false, cacheCount:0, webReady:false, asrReady:false, ttsReady:false, preparing:false,
+  asrCached:false, ttsCached:false, cacheChecked:false };
+// 模型由 transformers.js / kokoro-js 存入浏览器 Cache API，刷新页面不会丢。
+// 检测缓存里是否已存在模型文件，避免把「运行时未加载」误判成「需要重新下载」。
+async function detectModelCache(){
+  if(OFFLINE.cacheChecked || !('caches' in window)) return;
+  try{
+    const keys=await caches.keys();
+    for(const k of keys){
+      const c=await caches.open(k);
+      const reqs=await c.keys();
+      for(const r of reqs){
+        const u=(r.url||'').toLowerCase();
+        if(/whisper-tiny/.test(u)) OFFLINE.asrCached=true;
+        if(/kokoro|mms-tts/.test(u)) OFFLINE.ttsCached=true;
+      }
+    }
+  }catch(e){}
+  OFFLINE.cacheChecked=true;
+}
 function onlineNow(){ return navigator.onLine !== false; }
 function setOnlineBadge(){
   const el=$('#onlineBadge'); if(!el) return;
@@ -3711,17 +3730,22 @@ function refreshOfflineStatus(){
   // 页面被 SW 控制即视为网页外壳可用；cacheCount 作为补充信息
   if(navigator.serviceWorker && navigator.serviceWorker.controller) OFFLINE.swReady=true;
   OFFLINE.webReady = OFFLINE.swReady && (OFFLINE.cacheCount > 0 || !!(navigator.serviceWorker && navigator.serviceWorker.controller));
-  OFFLINE.asrReady = !!(ASR && ASR.loaded);
-  OFFLINE.ttsReady = !!(NEURAL && NEURAL.loaded && NEURAL.tier===neuralTier());
+  // 运行时已加载 OR 缓存里已有模型文件，都算「离线可用」（缓存不会因刷新丢失）
+  const asrLive=!!(ASR && ASR.loaded), asrCache=OFFLINE.asrCached;
+  const ttsLive=!!(NEURAL && NEURAL.loaded && NEURAL.tier===neuralTier()), ttsCache=OFFLINE.ttsCached;
+  OFFLINE.asrReady = asrLive || asrCache;
+  OFFLINE.ttsReady = ttsLive || ttsCache;
   const c=$('#ofWeb'), a=$('#ofAsr'), t=$('#ofTts'), s=$('#ofSummary');
-  const flag=(el,ready)=>{ if(!el) return; el.classList.toggle('ready',ready); const b=el.querySelector('b'); if(b) b.textContent=ready?'✓ 就绪':'未就绪'; };
-  flag(c, OFFLINE.webReady);
-  flag(a, OFFLINE.asrReady);
-  flag(t, OFFLINE.ttsReady);
+  const flag=(el,ready,live)=>{ if(!el) return; el.classList.toggle('ready',ready); const b=el.querySelector('b');
+    if(b) b.textContent = ready ? (live?'✓ 就绪':'✓ 已缓存') : '未就绪'; };
+  flag(c, OFFLINE.webReady, true);
+  flag(a, OFFLINE.asrReady, asrLive);
+  flag(t, OFFLINE.ttsReady, ttsLive);
   if(s){
     const all=OFFLINE.webReady&&OFFLINE.asrReady&&OFFLINE.ttsReady;
+    const cached=!asrLive&&asrCache || !ttsLive&&ttsCache;
     s.innerHTML = all
-      ? '<span class="of-ok">✅ 已全部就绪，断网也能照常学习</span>'
+      ? '<span class="of-ok">✅ 已全部就绪'+(cached?'（模型已缓存，重开自动恢复）':'')+'，断网也能照常学习</span>'
       : '<span class="of-wait">上飞机前保持联网，点下方按钮一次准备好</span>';
   }
   setOnlineBadge();
@@ -3808,6 +3832,7 @@ function prepareOffline(btn){
   render();
   setOnlineBadge();
   registerSW();
+  detectModelCache().then(refreshOfflineStatus); // 回读已缓存的模型，刷新后仍显示就绪
   startReminderLoop();
 })();
 </script>
