@@ -1253,8 +1253,14 @@ function playOnline(url, {onend, fallback}){
   }catch(e){ finish(false); }
 }
 let speakSeq=0;
-function speak(text, {rate, accent, onend}={}){
+function speak(text, {rate, accent, onend, quick}={}){
   const src=store.settings.ttsSource||'system';
+  // quick：游戏里点卡朗读单个单词的专用低延迟通道。
+  // 点单词是短促、高频的操作，走系统语音直接出声，跳过神经/在线音源的网络与推理等待，
+  // 也避免 cancelSpeech()+speakSystem() 的重复 cancel 造成逐次累积的启动延迟。
+  if(quick){
+    if(src==='neural'||src==='online'||src==='custom'){ speakSystem(text,{rate,accent,onend}); return; }
+  }
   if(src==='neural'){
     cancelSpeech();
     speakNeural(text, {onend, fallback:()=>speakSystem(text,{rate,accent,onend})});
@@ -1264,9 +1270,9 @@ function speak(text, {rate, accent, onend}={}){
     const url=ttsUrlFor(text);
     if(url){ cancelSpeech(); playOnline(url, {onend, fallback:()=>speakSystem(text,{rate,accent,onend})}); return; }
   }
-  speakSystem(text, {rate, accent, onend});
+  speakSystem(text, {rate, accent, onend, quick});
 }
-function speakSystem(text, {rate, accent, onend}={}){
+function speakSystem(text, {rate, accent, onend, quick}={}){
   if(!('speechSynthesis' in window)){ toast('当前浏览器不支持语音示范'); return; }
   if(!ttsVoices.length) refreshVoices();
   const lang=(accent==='UK'||(!accent&&store.settings.accent==='UK'))?'en-GB':'en-US';
@@ -1277,7 +1283,9 @@ function speakSystem(text, {rate, accent, onend}={}){
   const seq=++speakSeq;
   const baseRate=rate!=null?rate:store.settings.rate;
   const pitch=Number(store.settings.pitch)||1;
-  unlockSpeech();
+  // quick（点卡单词）：跳过静音预热句（它随后被 cancel 等于白做），只 cancel 一次，
+  // 让引擎尽快进入真正的单词朗读，避免延迟逐次累积。
+  if(!quick) unlockSpeech();
   try{ speechSynthesis.cancel(); }catch(e){}
   pauseTtsAudio();
   let i=0;
@@ -1306,7 +1314,8 @@ function speakSystem(text, {rate, accent, onend}={}){
     try{ speechSynthesis.speak(u); }
     catch(e){ toast('朗读失败：'+(e.message||e)); finish(80); }
   };
-  setTimeout(next, 35);
+  // quick 立即开始；常规朗读保留 35ms 让 cancel 生效、避免极少数浏览器吞音
+  if(quick) next(); else setTimeout(next, 35);
 }
 function speakWithBtn(btn, text){
   if(!btn) return speak(text);
@@ -2062,7 +2071,7 @@ function stackShowLastWord(word){
     +`<span class="lw-en" id="lwSpeak" title="点一下朗读">${esc(en)}</span>`
     +(zh?`<span class="lw-zh">${esc(zh)}</span>`:'')
     +`<span class="lw-speak">🔊</span>`;
-  const btn=$('#lwSpeak'); if(btn) btn.onclick=()=>{ cancelSpeech(); speak(en); playSfx('tap'); };
+  const btn=$('#lwSpeak'); if(btn) btn.onclick=()=>{ speak(en,{quick:true}); playSfx('tap'); };
 }
 function stackTake(id){
   if(!STACK.running||STACK.lock) return;
@@ -2073,7 +2082,8 @@ function stackTake(id){
   c.taken=true; STACK.slot.push(c); STACK.lastTaken=c;
   playSfx('tap'); // 每张卡都给可爱提示音
   // 只有点英文卡才朗读；中文卡不念（避免被英文音源念成 "a Chinese letter" 之类怪音）
-  if(c.face==='en'){ cancelSpeech(); speak(c.text); }
+  // 用 quick 低延迟通道：点一下立即出声，不累积延迟
+  if(c.face==='en'){ speak(c.text,{quick:true}); }
   stackDrawSlot();
   // 检查是否有某个 key 凑齐 3 张
   const cnt={}; STACK.slot.forEach(x=>cnt[x.key]=(cnt[x.key]||0)+1);
