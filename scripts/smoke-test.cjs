@@ -577,16 +577,40 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       if(!matchPool) matchPool=buildMatchPool();
       function stat(n){
         var d=buildStackDeck(n), cnt={}; d.forEach(function(c){cnt[c.key]=(cnt[c.key]||0)+1;});
-        var keys=Object.keys(cnt);
+        var keys=Object.keys(cnt), g={};
+        d.forEach(function(c){(g[c.key]=g[c.key]||[]).push(c);});
+        // 同词三张的平均散落距离 + 平均跨层数（抓大鹅乱序：同类应分散而非垂直对齐）
+        var sumSpread=0, sumLayers=0;
+        keys.forEach(function(k){
+          var a=g[k], ly={}; a.forEach(function(c){ly[c.layer]=1;});
+          sumLayers+=Object.keys(ly).length;
+          for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++)
+            sumSpread+=Math.hypot(a[i].x-a[j].x,a[i].y-a[j].y);
+        });
         return {len:d.length, keys:keys.length, each3:keys.every(function(k){return cnt[k]===3;}),
           faces:d.every(function(c){return c.face==='en'||c.face==='zh';}),
-          layered:d.some(function(c){return c.layer>0;})};
+          layered:d.some(function(c){return c.layer>0;}),
+          avgSpread:keys.length?Math.round(sumSpread/keys.length):0,
+          avgLayers:keys.length?sumLayers/keys.length:0};
       }
-      return {first:stat(1), hard:stat(21), cfg1:stackLevelCfg(1), cfg30:stackLevelCfg(30)};
+      // 洗牌道具：卡位整体重排后坐标仍合法、每词仍恰好 3 张
+      var sd=buildStackDeck(21);
+      STACK.cards=sd; STACK.running=true; STACK.lock=false; STACK.shuffleLeft=2; STACK.slot=[]; STACK.slot.length=0;
+      var before=sd.map(function(c){return c.key+':'+c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.layer;}).sort().join('|');
+      stackReshuffle();
+      var after=STACK.cards.map(function(c){return c.key+':'+c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.layer;}).sort().join('|');
+      var inBounds=STACK.cards.every(function(c){return c.x>=2&&c.x<=240&&c.y>=2&&c.y<=226&&c.layer>=0&&c.layer<6;});
+      var cnt2={}; STACK.cards.forEach(function(c){cnt2[c.key]=(cnt2[c.key]||0)+1;});
+      return {first:stat(1), hard:stat(21), cfg1:stackLevelCfg(1), cfg30:stackLevelCfg(30),
+        shuffle:{changed:before!==after, inBounds:inBounds, each3:Object.keys(cnt2).every(function(k){return cnt2[k]===3;})}};
     })()`);
     results['消消乐牌堆每词三张且分层'] = deck.first.len===18 && deck.first.keys===6 && deck.first.each3 && deck.first.faces && deck.first.layered
       && deck.hard.len===36 && deck.hard.keys===12 && deck.hard.each3
       && deck.cfg1.n===6 && deck.cfg30.n===14 && deck.cfg30.par>deck.cfg1.par;
+    // 抓大鹅式乱序：同词三张分散（平均散落>120、平均跨>1层），洗牌道具坐标合法且保持每词三张
+    results['消消乐同词三张随机分散（抓大鹅乱序）'] = deck.hard.avgSpread>120 && deck.hard.avgLayers>1.3
+      && deck.first.avgSpread>60;
+    results['消消乐洗牌道具整体重排坐标且守恒'] = deck.shuffle.changed===true && deck.shuffle.inBounds===true && deck.shuffle.each3===true;
     // 点第 1 关开局
     window.eval(`document.querySelector('#stGrid .sl-lv[data-i="1"]').click()`); await sleep(60);
     results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===18
@@ -685,6 +709,8 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐30关地图仅首关解锁'] === true &&
     results['消消乐未解锁关卡不可进入'] === true &&
     results['消消乐牌堆每词三张且分层'] === true &&
+    results['消消乐同词三张随机分散（抓大鹅乱序）'] === true &&
+    results['消消乐洗牌道具整体重排坐标且守恒'] === true &&
     results['消消乐卡片带词义图标'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
     results['消消乐通关写入星级并解锁下一关'] === true &&
