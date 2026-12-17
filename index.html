@@ -1771,7 +1771,9 @@ function stackProgress(){
 }
 function stackStars(secs,par){ return secs<=par*0.6?3:(secs<=par?2:1); }
 function stackShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-// 生成牌堆：每词 3 张（1 英 + 2 中 或 2 英 + 1 中，随机），分多层网格堆叠，上层整体偏移遮住下层
+// 生成牌堆（抓大鹅 / 羊了个羊式）：每词 3 张（英中混搭）→ 整副牌彻底洗牌 → 随机落到卡位。
+// 关键：牌面与卡位解耦，洗牌在后、落位在前，这样同一个词的 3 张卡会分散到不同层/不同位置，
+// 而不是像旧版那样按 i%层 分层、同词 3 张垂直对齐叠在一列（挖一张即可连消，失去乱序趣味）。
 function buildStackDeck(level){
   let cfg;
   if(typeof level==='number') cfg=stackLevelCfg(level);
@@ -1779,6 +1781,7 @@ function buildStackDeck(level){
   else cfg=stackLevelCfg(({easy:1,mid:11,hard:21}[level])||1);
   const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
   if(pool.length<3) return [];
+  // 1) 生成卡池：每词 3 张，英中混搭（1英2中 或 2英1中）
   const cards=[]; let id=0;
   pool.forEach(p=>{
     const enFirst=Math.random()<0.5;
@@ -1787,11 +1790,12 @@ function buildStackDeck(level){
       cards.push({ id:id++, key:p.en, face:f, text:f==='en'?p.en:p.zh, icon:wordIcon(p.en,p.zh), taken:false, x:0, y:0, layer:0 });
     });
   });
-  // 分层：各层用同一套网格基准对齐，层号越大越靠上、整体只做小幅偏移，
-  // 这样上层卡正好压住下层的同格卡，形成清晰的「上层亮 / 下层灰」层叠效果
-  const n=cards.length, L=cfg.layers;
+  // 2) 整副牌彻底洗牌（Fisher-Yates）——这是抓大鹅保证"每次都乱、同类分散"的核心步骤
+  const deck=stackShuffle(cards);
+  // 3) 生成固定卡位：各层用同一近方形网格基准，层号越大越靠上、小幅偏移形成遮挡
+  const n=deck.length, L=cfg.layers;
   const perLayer=Array.from({length:L},()=>[]);
-  cards.forEach((c,i)=>perLayer[i%L].push(c));
+  for(let i=0;i<n;i++) perLayer[i%L].push(i); // 存卡位序号
   const maxPer=Math.max(...perLayer.map(g=>g.length),1);
   // 至少 3×3 的近方形网格，避免行数=2 时行距过大、卡片分成上下两簇
   const cols=Math.max(3,Math.ceil(Math.sqrt(maxPer)));
@@ -1800,17 +1804,22 @@ function buildStackDeck(level){
   const sx=cols>1?(W-CW)/(cols-1)*0.92:0, sy=rows>1?(H-CH)/(rows-1)*0.92:0;
   const gw=(cols-1)*sx, gh=(rows-1)*sy;
   const baseX=(W-CW-gw)/2, baseY=(H-CH-gh)/2;
+  const slots=[];
   perLayer.forEach((group,l)=>{
     if(!group.length) return;
     const offX=(l%2?1:-1)*Math.min(l,2)*6, offY=((l%3)-1)*Math.min(l,2)*5;
-    group.forEach((c,j)=>{
+    group.forEach((_,j)=>{
       const r=Math.floor(j/cols), col=j%cols;
-      c.x=Math.max(2,Math.min(W-CW-2, baseX+col*sx+offX+(Math.random()*4-2)));
-      c.y=Math.max(2,Math.min(H-CH-2, baseY+r*sy+offY+(Math.random()*4-2)));
-      c.layer=l;
+      slots.push({
+        x:Math.max(2,Math.min(W-CW-2, baseX+col*sx+offX+(Math.random()*4-2))),
+        y:Math.max(2,Math.min(H-CH-2, baseY+r*sy+offY+(Math.random()*4-2))),
+        layer:l
+      });
     });
   });
-  return stackShuffle(cards).map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与层顺序相关
+  // 4) 洗好的牌按顺序填入卡位：同词 3 张因洗牌而随机分散，落位保证每层卡数均匀
+  deck.forEach((c,i)=>{ if(slots[i]){ c.x=slots[i].x; c.y=slots[i].y; c.layer=slots[i].layer; } });
+  return deck.map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与生成顺序相关
 }
 // 是否被更上层的卡遮挡（矩形相交判定，逻辑坐标）
 function stackBlocked(card){
@@ -1885,8 +1894,11 @@ function stackUndo(){
 function stackReshuffle(){
   if(!STACK.running||STACK.lock||STACK.shuffleLeft<=0) return;
   const live=STACK.cards.filter(c=>!c.taken);
-  const xs=stackShuffle(live.map(c=>c.x)), ys=stackShuffle(live.map(c=>c.y));
-  live.forEach((c,i)=>{ c.x=xs[i]; c.y=ys[i]; });
+  // 抓大鹅式洗牌：卡位（x,y,layer）作为整体打乱后重新分发到未取的牌上，
+  // 牌面与词不变、暂存栏不动 —— 每词仍是 3 张、牌局始终可解。
+  // 旧版把 x、y 分开洗牌会坐标错配（上层跑到下层、卡跑到边界外），已修复。
+  const seats=stackShuffle(live.map(c=>({x:c.x,y:c.y,layer:c.layer})));
+  live.forEach((c,i)=>{ c.x=seats[i].x; c.y=seats[i].y; c.layer=seats[i].layer; });
   STACK.shuffleLeft--; playSfx('button'); stackDraw(); stackHud();
 }
 function stackSetup(){
