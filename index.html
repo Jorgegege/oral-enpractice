@@ -338,6 +338,20 @@ nav.tabbar{
 .stack-entry .se-title .se-badge{font-size:10.5px;font-weight:700;color:#fff;background:var(--warn);border-radius:10px;padding:2px 8px;}
 .stack-entry .se-desc{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.45;}
 .stack-entry .se-go{flex:0 0 auto;border:none;background:var(--warn);color:#fff;font-size:13.5px;font-weight:700;padding:9px 17px;border-radius:22px;cursor:pointer;font-family:var(--font-sans);}
+/* 首页单词学习中心：把「学了个学」抓大鹅玩法放到显眼位置 */
+.word-study-hub{margin:12px 0 14px;background:linear-gradient(135deg,var(--primary-soft),var(--warn-soft));border:1.5px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);}
+.word-study-hub .wsh-head{display:flex;align-items:center;gap:10px;}
+.word-study-hub .wsh-ico{width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:var(--shadow);}
+.word-study-hub .wsh-body{flex:1;min-width:0;}
+.word-study-hub .wsh-title{font-size:16px;font-weight:800;color:var(--primary-deep);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.word-study-hub .wsh-badge{font-size:10px;font-weight:800;color:#fff;background:var(--warn);border-radius:10px;padding:2px 7px;white-space:nowrap;}
+.word-study-hub .wsh-desc{font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.45;}
+.word-study-hub .wsh-games{margin-top:10px;}
+.word-study-hub .match-entry,.word-study-hub .stack-entry{margin-bottom:8px;background:var(--card);}
+.word-study-hub .match-entry:last-child,.word-study-hub .stack-entry:last-child{margin-bottom:0;}
+.word-study-hub .wsh-links{display:flex;gap:8px;margin-top:9px;}
+.word-study-hub .wsh-links button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:11px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-sans);}
+.word-study-hub .wsh-links button:active{transform:scale(.98);}
 #stackRoot{position:fixed;inset:0;z-index:71;display:none;}
 #stackRoot.show{display:block;}
 .stack-sheet{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px));}
@@ -3103,6 +3117,33 @@ function renderHome(view){
         <button class="start-btn" id="btnStartLearn">${pg.doneS>0&&pg.doneS<todayIds.length?'继续学习 →':'开始学习 →'}</button>
       </div>
       ${t.local?`<div class="hint-line" style="margin-top:2px">⚠️ 当前为本地兜底计划（未取到云端今日文件），仍可正常练习</div>`:''}
+      <div class="word-study-hub" id="wordStudyHub">
+        <div class="wsh-head">
+          <div class="wsh-ico">🧠</div>
+          <div class="wsh-body">
+            <div class="wsh-title">单词学习 <span class="wsh-badge">学了个学玩法</span></div>
+            <div class="wsh-desc">今日 ${t.words.length} 个新词 · 抓大鹅式层叠三消 + 限时速配，点一下就能开始</div>
+          </div>
+        </div>
+        <div class="wsh-games">
+          <div class="match-entry" id="matchEntry">
+            <div class="me-ico">🧩</div>
+            <div class="me-body"><div class="me-title">单词速配 <span class="me-badge">限时挑战</span></div>
+              <div class="me-desc">中英配对 · 点对自动换新词 · 最高 ${Number(store.matchBest||0)} 分</div></div>
+            <button class="me-go" id="btnMatch">开始</button>
+          </div>
+          <div class="stack-entry" id="stackEntry">
+            <div class="se-ico">🪿</div>
+            <div class="se-body"><div class="se-title">单词消消乐 <span class="se-badge">30 关闯关</span></div>
+              <div class="se-desc">抓大鹅层叠三消 · 已通关 ${stackProgress().cleared}/${STACK_TOTAL_LEVELS} · 星星 ★${stackProgress().stars}/${STACK_TOTAL_LEVELS*3} · 第 ${stackProgress().next} 关待挑战</div></div>
+            <button class="se-go" id="btnStack">闯关</button>
+          </div>
+        </div>
+        <div class="wsh-links">
+          <button id="btnWordToday">🆕 看今日新词</button>
+          <button id="btnWordHelp">📖 玩法说明</button>
+        </div>
+      </div>
       <div class="section-title fold-title" id="shortFold" role="button" tabindex="0" aria-expanded="false">
         <span>📖</span>今日短句 <span class="count">${t.meta.shortCount} 句 · 共 ${t.meta.shortTotalWords} 词</span>
         <span class="sp"></span>
@@ -3121,21 +3162,7 @@ function renderHome(view){
       </div>
     </div>
 
-    <!-- ② 单词速配 -->
-    <div class="match-entry" id="matchEntry">
-      <div class="me-ico">🧩</div>
-      <div class="me-body"><div class="me-title">单词速配 <span class="me-badge">限时挑战</span></div>
-        <div class="me-desc">中英配对 · 点对自动换新词 · 最高 ${Number(store.matchBest||0)} 分</div></div>
-      <button class="me-go" id="btnMatch">开始</button>
-    </div>
-    <div class="stack-entry" id="stackEntry">
-      <div class="se-ico">🪿</div>
-      <div class="se-body"><div class="se-title">单词消消乐 <span class="se-badge">30 关闯关</span></div>
-        <div class="se-desc">抓大鹅层叠三消 · 已通关 ${stackProgress().cleared}/${STACK_TOTAL_LEVELS} · 星星 ★${stackProgress().stars}/${STACK_TOTAL_LEVELS*3} · 第 ${stackProgress().next} 关待挑战</div></div>
-      <button class="se-go" id="btnStack">闯关</button>
-    </div>
-
-    <!-- ③ 练习天数 -->
+    <!-- ② 练习天数 -->
     <div class="home-block hb-days">
       <div class="block-head"><span class="bh-ico">📅</span>练习天数</div>
       ${streakBannerHtml()}
@@ -3143,7 +3170,7 @@ function renderHome(view){
       ${calendarHtml()}
     </div>
 
-    <!-- ④ 已学内容 -->
+    <!-- ③ 已学内容 -->
     <div class="home-block hb-learned">
       <div class="block-head"><span class="bh-ico">📚</span>已学内容</div>
       <div class="card tap" id="btnLearned" style="display:flex;align-items:center;gap:12px">
@@ -3154,7 +3181,7 @@ function renderHome(view){
         </div>
         <div style="color:var(--ink-3);font-size:20px">›</div>
       </div>
-      <div class="section-title">🆕 今日新词 <span class="count">${t.words.length} 词 · COCA 高频</span></div>
+      <div class="section-title" id="todayWordSection">🆕 今日新词 <span class="count">${t.words.length} 词 · COCA 高频</span></div>
       <div class="word-grid">
         ${t.words.map(w=>wordCardHtml(w, t.date)).join('')}
       </div>
@@ -3164,6 +3191,10 @@ function renderHome(view){
   bindWordCards(view);
   const matchBtn=$('#btnMatch'); if(matchBtn) matchBtn.onclick=openMatchGame;
   const stackBtn=$('#btnStack'); if(stackBtn) stackBtn.onclick=openStackGame;
+  const wordTodayBtn=$('#btnWordToday'); if(wordTodayBtn) wordTodayBtn.onclick=()=>{
+    const sec=$('#todayWordSection'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  const wordHelpBtn=$('#btnWordHelp'); if(wordHelpBtn) wordHelpBtn.onclick=()=>toast('抓大鹅学词：点最上层卡凑同词3张消除；速配：中英配对 Points 越高越好；今日新词可点卡片听发音。');
   // 今日短句 / 挑战长句默认折叠，点标题展开/收起
   const bindFold=(titleSel, bodySel)=>{
     const title=$(titleSel), body=$(bodySel);
@@ -3418,6 +3449,7 @@ const HELP_STEPS = {
     {t:'朗读音量', s:'点 🔊 听示范的同时按侧边「音量+」。若没英文声音：设置 › 辅助功能 › 朗读内容 › 语音 › 添加英语声音。'},
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档首次下载约 36MB 后离线可用，音质自然、人名也念得准；想要更好音质可切到高音质档（约 82MB，8 音色）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
+    {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
     {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
@@ -3430,6 +3462,7 @@ const HELP_STEPS = {
     {t:'朗读没声音？查 TTS 引擎', s:'设置 › 系统 › 语言与输入 › 文字转语音，选「Google 文字转语音引擎」并下载英语语音。点 🔊 时按音量+调大媒体音量。'},
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档联网下载约 36MB 后即可离线使用，音质自然、人名也念得准；追求更好音质可切高音质档（约 82MB）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
+    {t:'单词学习中心', s:'首页最上方的「单词学习」卡片就是入口：里面包含「学了个学」同款抓大鹅式消消乐、限时速配和今日新词。点「开始抓大鹅学词」直接进海滩闯关，点「看今日新词」可跳到当天词表。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
     {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
