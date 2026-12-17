@@ -145,6 +145,8 @@ header .brand{font-size:19px;font-weight:700;letter-spacing:.3px;display:flex;al
 header .brand .brand-title{font-style:italic;letter-spacing:.5px;}
 header .brand .brand-logo{width:30px;height:30px;border-radius:9px;object-fit:cover;flex:0 0 auto;box-shadow:0 1px 4px rgba(0,0,0,.18);}
 header .head-sub{font-family:var(--font-en);font-size:12px;opacity:.9;margin-top:2px;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.online-badge{font-size:10.5px;font-weight:600;font-family:var(--font-sans);padding:2px 8px;border-radius:11px;background:rgba(255,255,255,.22);color:#fff;opacity:1;white-space:nowrap;}
+.online-badge.off{background:rgba(255,240,200,.28);}
 header .head-user{display:flex;align-items:center;gap:7px;flex:0 0 auto;cursor:pointer;}
 header .avatar-btn{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);overflow:hidden;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;color:#fff;}
 header .uid{font-family:var(--font-en);font-size:14px;font-weight:700;text-align:right;line-height:1.15;}
@@ -591,6 +593,18 @@ html.dark .start-btn{color:var(--dark-bnr-a);}
 
 /* ===== 设置 / 更多 ===== */
 .set-group{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:14px;overflow:hidden;}
+.offline-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:14px 15px;margin-bottom:14px;}
+.of-summary{font-size:12.5px;margin:2px 2px 12px;line-height:1.6;}
+.of-summary .of-ok{color:var(--ok);font-weight:700;}
+.of-summary .of-wait{color:var(--ink-3);}
+.of-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.of-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--ink-2);}
+.of-item b{font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap;background:var(--bg);padding:2px 8px;border-radius:9px;}
+.of-item.ready b{color:var(--ok);background:rgba(110,143,126,.14);}
+.btn-offline-prep{width:100%;border:none;border-radius:12px;padding:12px;font-size:14.5px;font-weight:700;color:#fff;background:var(--primary);cursor:pointer;transition:filter .15s,transform .1s;}
+.btn-offline-prep:active{transform:scale(.985);}
+.btn-offline-prep:disabled{opacity:.6;cursor:default;}
+.btn-offline-prep:not(:disabled):hover{filter:brightness(1.06);}
 .set-row{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid var(--line);font-size:15px;}
 .set-row:last-child{border-bottom:none;}
 .set-row .desc{font-size:12px;color:var(--ink-3);margin-top:2px;}
@@ -727,7 +741,7 @@ input[type=range]{width:110px;accent-color:var(--primary);}
       <div class="row">
       <div>
         <div class="brand"><img class="brand-logo" src="assets/tab-avatar.png" alt="Oral"><span class="brand-title">Oral</span></div>
-        <div class="head-sub" id="headerDate">—</div>
+        <div class="head-sub" id="headerDate"><span id="headerDateText">—</span> <span class="online-badge on" id="onlineBadge" title="当前联网">🟢 在线</span></div>
       </div>
       <div class="head-user" id="headUser" title="点击修改昵称">
         <div class="uid"><span class="uid-name" id="uidName">Charlie</span><span class="uid-hint">tap to edit</span></div>
@@ -3271,6 +3285,18 @@ function renderMore(view){
     </div>
     <div class="fold-body" id="helpFoldBody">${helpContent(helpPlatform)}</div>
 
+    <div class="section-title">✈️ 离线准备</div>
+    <div class="offline-card" id="offlineCard">
+      <div class="of-summary" id="ofSummary"><span class="of-wait">上飞机前保持联网，点下方按钮一次准备好</span></div>
+      <div class="of-list">
+        <div class="of-item" id="ofWeb"><span>📄 网页与词库外壳</span><b>未就绪</b></div>
+        <div class="of-item" id="ofAsr"><span>🎙️ 本地识别模型 · 约 40MB</span><b>未就绪</b></div>
+        <div class="of-item" id="ofTts"><span>🔊 神经语音包 · 约 82MB</span><b>未就绪</b></div>
+      </div>
+      <button class="btn-offline-prep" id="btnOfflinePrep">🚀 一键准备离线</button>
+      <div class="hint-line" style="margin:9px 2px 0">准备好后，飞行模式下也能打开网页、学习句子、跟读（用系统语音或本地模型）和玩单词游戏。中文讲解、图标、音效都是离线的。</div>
+    </div>
+
     <div class="section-title">⚙️ 朗读设置</div>
     <div class="set-group">
       <div class="set-row"><div>示范音源<div class="desc">神经语音包本地合成、音质自然，首次需下载</div></div>
@@ -3419,7 +3445,7 @@ function renderMore(view){
     if(NEURAL.loaded && NEURAL.tier===neuralTier()){ toast('神经语音包已就绪'); return; }
     if(NEURAL.state==='loading'){ toast('下载中，请稍候 '+Math.round(NEURAL.progress)+'%'); return; }
     btnNeuralPrefetch.disabled=true; btnNeuralPrefetch.textContent='下载中…';
-    neuralLoad().then(()=>{ toast('神经语音包已就绪，可离线朗读'); btnNeuralPrefetch.disabled=false; btnNeuralPrefetch.textContent='已就绪 ✓'; })
+    neuralLoad().then(()=>{ toast('神经语音包已就绪，可离线朗读'); btnNeuralPrefetch.disabled=false; btnNeuralPrefetch.textContent='已就绪 ✓'; refreshOfflineStatus(); })
       .catch((e)=>{ toast('下载失败：'+((e&&e.message)||e), 4200); btnNeuralPrefetch.disabled=false; btnNeuralPrefetch.textContent='重试下载'; });
   };
   const customUrl=$('#customTtsUrl');
@@ -3450,9 +3476,12 @@ function renderMore(view){
     if(ASR.loaded){ toast('本地识别模型已就绪'); return; }
     if(ASR.state==='loading'){ toast('模型下载中，请稍候 '+Math.round(ASR.progress)+'%'); return; }
     btnPrefetch.disabled=true; btnPrefetch.textContent='下载中…';
-    asrLoad().then(()=>{ toast('本地识别模型已就绪，可离线使用'); btnPrefetch.disabled=false; btnPrefetch.textContent='已就绪 ✓'; })
+    asrLoad().then(()=>{ toast('本地识别模型已就绪，可离线使用'); btnPrefetch.disabled=false; btnPrefetch.textContent='已就绪 ✓'; refreshOfflineStatus(); })
       .catch((e)=>{ toast('下载失败：'+((e&&e.message)||e), 4200); btnPrefetch.disabled=false; btnPrefetch.textContent='重试下载'; });
   };
+  const btnOffline=$('#btnOfflinePrep');
+  if(btnOffline) btnOffline.onclick=()=>prepareOffline(btnOffline);
+  refreshOfflineStatus();
   const bindGoal=(sel,key)=>{
     const el=$(sel); if(!el) return;
     const commit=()=>{
@@ -3659,6 +3688,101 @@ function startReminderLoop(){
   setInterval(checkReminder, 60*1000);           // 每分钟检查
 }
 
+// ---------- 离线准备 ----------
+const OFFLINE = { swReady:false, cacheCount:0, webReady:false, asrReady:false, ttsReady:false, preparing:false };
+function onlineNow(){ return navigator.onLine !== false; }
+function setOnlineBadge(){
+  const el=$('#onlineBadge'); if(!el) return;
+  const on=onlineNow();
+  el.textContent = on ? '🟢 在线' : '✈️ 离线可用';
+  el.className = 'online-badge ' + (on ? 'on' : 'off');
+  el.title = on ? '当前联网' : '当前无网络，页面与已下载内容仍可使用';
+}
+function queryCacheCount(){
+  if(!('caches' in window)) return;
+  caches.keys().then(keys=>{
+    const mine=keys.filter(k=>k.indexOf('oral-offline-')===0);
+    if(!mine.length){ OFFLINE.cacheCount=0; }
+    else caches.open(mine[0]).then(c=>c.keys()).then(ks=>{ OFFLINE.cacheCount=ks.length; });
+    OFFLINE.swReady=true; refreshOfflineStatus();
+  }).catch(()=>{});
+}
+function refreshOfflineStatus(){
+  // 页面被 SW 控制即视为网页外壳可用；cacheCount 作为补充信息
+  if(navigator.serviceWorker && navigator.serviceWorker.controller) OFFLINE.swReady=true;
+  OFFLINE.webReady = OFFLINE.swReady && (OFFLINE.cacheCount > 0 || !!(navigator.serviceWorker && navigator.serviceWorker.controller));
+  OFFLINE.asrReady = !!(ASR && ASR.loaded);
+  OFFLINE.ttsReady = !!(NEURAL && NEURAL.loaded && NEURAL.tier===neuralTier());
+  const c=$('#ofWeb'), a=$('#ofAsr'), t=$('#ofTts'), s=$('#ofSummary');
+  const flag=(el,ready)=>{ if(!el) return; el.classList.toggle('ready',ready); const b=el.querySelector('b'); if(b) b.textContent=ready?'✓ 就绪':'未就绪'; };
+  flag(c, OFFLINE.webReady);
+  flag(a, OFFLINE.asrReady);
+  flag(t, OFFLINE.ttsReady);
+  if(s){
+    const all=OFFLINE.webReady&&OFFLINE.asrReady&&OFFLINE.ttsReady;
+    s.innerHTML = all
+      ? '<span class="of-ok">✅ 已全部就绪，断网也能照常学习</span>'
+      : '<span class="of-wait">上飞机前保持联网，点下方按钮一次准备好</span>';
+  }
+  setOnlineBadge();
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator)) { setOnlineBadge(); return; }
+  window.addEventListener('online', setOnlineBadge);
+  window.addEventListener('offline', setOnlineBadge);
+  queryCacheCount(); // 页面已被 SW 控制时立即回读缓存状态
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const ready=()=>{ OFFLINE.swReady=true;
+      if(navigator.serviceWorker.controller){
+        const ch=new MessageChannel();
+        ch.port1.onmessage=(ev)=>{ if(ev.data&&ev.data.type==='PRECACHE_WEB_DONE'){ OFFLINE.cacheCount=(ev.data.result&&ev.data.result.count)||0; refreshOfflineStatus(); } ch.port1.close(); };
+        navigator.serviceWorker.controller.postMessage({type:'PRECACHE_WEB'},[ch.port2]);
+      }
+      refreshOfflineStatus();
+    };
+    if(reg.active && navigator.serviceWorker.controller) ready();
+    else navigator.serviceWorker.addEventListener('controllerchange', ready, {once:true});
+    reg.addEventListener('updatefound', ()=>{ const nw=reg.installing; if(nw) nw.addEventListener('statechange', ()=>{ if(nw.state==='activated'){ OFFLINE.swReady=true; refreshOfflineStatus(); } }); });
+  }).catch(e=>{ console.warn('SW 注册失败', e); setOnlineBadge(); });
+}
+function prepareOffline(btn){
+  if(OFFLINE.preparing){ toast('正在准备中…'); return; }
+  if(!onlineNow()){ toast('请先联网，准备好后再离线使用', 3200); return; }
+  OFFLINE.preparing=true;
+  const oldTxt=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='准备中…'; }
+  toast('正在缓存网页与下载模型，请保持联网并稍候…', 4200);
+  const tasks=[];
+  // 1) 网页外壳与词库
+  tasks.push(new Promise(res=>{
+    if(navigator.serviceWorker && navigator.serviceWorker.controller){
+      const ch=new MessageChannel();
+      ch.port1.onmessage=(ev)=>{ OFFLINE.cacheCount=(ev.data&&ev.data.result&&ev.data.result.count)||0; ch.port1.close(); res(true); };
+      navigator.serviceWorker.controller.postMessage({type:'PRECACHE_WEB'},[ch.port2]);
+      setTimeout(()=>res(true), 5000);
+    } else res(true);
+  }));
+  // 2) 本地识别模型
+  tasks.push((async()=>{
+    if(!asrSupported()) return false;
+    if(ASR.loaded) return true;
+    try{ await asrLoad(); return true; }catch(e){ return false; }
+  })());
+  // 3) 神经语音包
+  tasks.push((async()=>{
+    if(!neuralSupported()) return false;
+    if(NEURAL.loaded && NEURAL.tier===neuralTier()) return true;
+    try{ await neuralLoad(); return true; }catch(e){ return false; }
+  })());
+  Promise.all(tasks).then(()=>{
+    OFFLINE.preparing=false; OFFLINE.webReady=true;
+    refreshOfflineStatus();
+    if(btn){ btn.disabled=false; btn.textContent='✅ 已准备好，可离线使用'; }
+    const ok=OFFLINE.webReady&&OFFLINE.asrReady&&OFFLINE.ttsReady;
+    toast(ok?'✅ 离线准备完成！现在断网也能用':'部分资源未就绪：'+(OFFLINE.asrReady?'':'识别模型 ')+(OFFLINE.ttsReady?'':'语音包'), 3800);
+  });
+}
+
 // ---------- 启动 ----------
 (async function init(){
   loadStore();
@@ -3678,10 +3802,12 @@ function startReminderLoop(){
     if(!DB.today) DB.today=localGeneratePlan(DB.corpus, DB.words, localDateStr());
   }
   // 顶栏：英文日期 + 时间（走时）
-  const tick=()=>{ const el=$('#headerDate'); if(el) el.textContent=fmtHeaderDateTime(); };
+  const tick=()=>{ const el=$('#headerDateText'); if(el) el.textContent=fmtHeaderDateTime(); };
   tick(); setInterval(tick, 15000);
   if(!SR) setTimeout(()=>toast(DICTATION_SETUP_TIP, 4500), 800);
   render();
+  setOnlineBadge();
+  registerSW();
   startReminderLoop();
 })();
 </script>
