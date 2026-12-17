@@ -450,7 +450,15 @@ nav.tabbar{
 .stack-level-mini{position:relative;z-index:6;max-width:520px;margin:0 auto 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#6a5638;}
 .stack-level-mini b{color:#3d6b3a;}
 .stack-level-mini .mini-right{display:flex;gap:10px;font-family:var(--font-en);}
-.stack-playfield{position:relative;z-index:2;width:100%;max-width:520px;height:min(64vh,620px);min-height:430px;margin:0 auto;}
+.stack-playfield{position:relative;z-index:2;width:100%;max-width:520px;height:min(59vh,570px);min-height:400px;margin:0 auto;}
+.stack-lastword{position:relative;z-index:6;max-width:520px;margin:8px auto 0;min-height:46px;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.72);border:1.5px solid rgba(255,255,255,.9);box-shadow:inset 0 2px 6px rgba(92,66,34,.1);}
+.stack-lastword .lw-label{font-size:10px;font-weight:800;color:#a07c46;white-space:nowrap;}
+.stack-lastword .lw-ico{font-size:22px;line-height:1;}
+.stack-lastword .lw-en{font-family:var(--font-en);font-size:16px;font-weight:900;color:#2c5a2a;cursor:pointer;white-space:nowrap;}
+.stack-lastword .lw-en:active{color:#1c3d1b;}
+.stack-lastword .lw-zh{font-size:13px;font-weight:700;color:#6b5638;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.stack-lastword .lw-ph{font-size:12px;color:#9a8b70;font-weight:600;}
+.stack-lastword .lw-speak{margin-left:auto;font-size:15px;opacity:.55;white-space:nowrap;}
 .beach-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:22px;}
 .stack-play-sheet .stack-board{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:none;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;}
 .stack-play-sheet .stack-board::before{display:none;}
@@ -1853,6 +1861,7 @@ function buildStackDeck(level){
   else cfg=stackLevelCfg(({easy:1,mid:11,hard:21}[level])||1);
   const pool=stackShuffle((matchPool&&matchPool.length?matchPool:buildMatchPool())).slice(0,cfg.n);
   if(pool.length<3) return [];
+  STACK.pool=pool; // 本关词池：供消除结果小窗口与提示 toast 查中英对照
   const L=cfg.layers, total=pool.length*3;
   const CW=58, CH=42, W=300, H=270;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -2043,6 +2052,18 @@ function buyStackItem(type){
   else if(type==='hint') STACK.hintLeft++;
   playSfx('button'); toast('购买成功！'); closeStackShop(); stackHud();
 }
+// 消除后在工具栏上方的小窗口展示刚消掉的单词：英文（点一下可重念）+ 中文释义。
+// 内容保持不变，直到下一次消除才更新。
+function stackShowLastWord(word){
+  const el=$('#stackLastWord'); if(!el) return;
+  const en=typeof word==='string'?word:(word&&word.en)||'', zh=(word&&word.zh)||'';
+  const ico=wordIcon(en,zh);
+  el.innerHTML=`<span class="lw-label">刚消除</span><span class="lw-ico">${ico}</span>`
+    +`<span class="lw-en" id="lwSpeak" title="点一下朗读">${esc(en)}</span>`
+    +(zh?`<span class="lw-zh">${esc(zh)}</span>`:'')
+    +`<span class="lw-speak">🔊</span>`;
+  const btn=$('#lwSpeak'); if(btn) btn.onclick=()=>{ cancelSpeech(); speak(en); playSfx('tap'); };
+}
 function stackTake(id){
   if(!STACK.running||STACK.lock) return;
   const c=STACK.cards.find(x=>x.id===id&&!x.taken);
@@ -2050,7 +2071,9 @@ function stackTake(id){
   const el=$(`#stackBoard .sk-card[data-id="${id}"]`);
   if(el) el.classList.add('take');
   c.taken=true; STACK.slot.push(c); STACK.lastTaken=c;
-  cancelSpeech(); speak(c.text); playSfx('tap'); // 点牌即朗读 + 可爱提示音
+  playSfx('tap'); // 每张卡都给可爱提示音
+  // 只有点英文卡才朗读；中文卡不念（避免被英文音源念成 "a Chinese letter" 之类怪音）
+  if(c.face==='en'){ cancelSpeech(); speak(c.text); }
   stackDrawSlot();
   // 检查是否有某个 key 凑齐 3 张
   const cnt={}; STACK.slot.forEach(x=>cnt[x.key]=(cnt[x.key]||0)+1);
@@ -2063,7 +2086,8 @@ function stackTake(id){
       STACK.cleared++; STACK.combo++; STACK.maxCombo=Math.max(STACK.maxCombo,STACK.combo);
       playSfx(STACK.combo>=3?'combo':'match');
       STACK.score+=100+Math.min(STACK.combo-1,4)*25;
-      const word=STACK.pool.find(p=>p.en===fullKey); if(word) speak(word.en);
+      // 消除时不再自动补念（避免点卡后语音延迟/重复）；只在下方小窗口展示该词读音与语义
+      const word=STACK.pool.find(p=>p.en===fullKey); stackShowLastWord(word||fullKey);
       STACK.lock=false; stackDraw(); stackDrawSlot(); stackHud();
       if(STACK.cards.every(x=>x.taken)&&STACK.slot.length===0) stackEnd(true);
       else if(STACK.slot.length>=7) stackEnd(false);
@@ -2205,6 +2229,7 @@ function stackBegin(idx){
       <button id="skTimeBoost">加时 ${cfg.add||1}</button>
       <button id="skUndo">撤回 ${cfg.undo}</button>
     </div>
+    <div class="stack-lastword" id="stackLastWord"><span class="lw-ph">🗣️ 消除后这里会显示刚消掉的单词（点英文可再听一遍）</span></div>
     <div class="stack-slot"><div class="ss-label">暂存栏 · 满 7 格失败</div><div class="ss-cells" id="ssCells"></div></div>
   </div>`;
   $('#stClose').onclick=closeStackGame;
