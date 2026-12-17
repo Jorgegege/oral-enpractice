@@ -184,6 +184,9 @@ main{flex:1;padding:16px 16px 90px;overflow-x:hidden;}
 .prac-btn{margin-left:auto;flex:0 0 auto;background:var(--primary);color:#fff;border:none;font-size:13.5px;font-weight:600;padding:7px 15px;border-radius:22px;cursor:pointer;font-family:var(--font-sans);}
 .prac-btn:active{background:var(--primary-deep);}
 .prac-btn.done{background:var(--ok);}
+.scene-btn{flex:0 0 auto;background:var(--primary-soft);color:var(--primary-deep);border:1px solid var(--line);font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:22px;cursor:pointer;font-family:var(--font-sans);}
+.scene-btn:active{filter:brightness(.92);}
+.scene-btn+.prac-btn{margin-left:0;}
 .done-mark{font-size:11.5px;color:var(--ok);font-weight:600;}
 
 /* ===== 底部 Tab ===== */
@@ -417,6 +420,49 @@ nav.tabbar{
 .stack-level-tag{max-width:430px;margin:0 auto 9px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--primary-deep);font-weight:700;}
 .stack-level-tag span{font-size:11px;color:var(--ink-3);font-weight:500;}
 @media(max-width:400px){.sk-card .sk-ico{font-size:13px}.sk-card .sk-text{font-size:9px}.sk-card.en .sk-text{font-size:10px}.ss-cell .ss-ico{font-size:10px}.ss-cell .ss-txt{font-size:8px}.sl-grid{gap:6px}.sl-lv{border-radius:10px}.sl-lv .sl-num{font-size:16px}.sl-lv .sl-name{font-size:9px}.sl-lv .sl-meta{font-size:8px}.sl-head{padding:12px}}
+
+/* —— 情景理解卡：画面 + 中文讲解 + 使用场景 —— */
+#sceneRoot{position:fixed;inset:0;z-index:66;display:none;}
+#sceneRoot.show{display:block;}
+.scene-sheet{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));}
+.scene-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.scene-top .t{font-size:17px;font-weight:700;color:var(--primary-deep);}
+.scene-top .top-acts{display:flex;gap:8px;}
+.scene-nav{border:1.5px solid var(--line);background:var(--card);color:var(--ink-2);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.scene-hero{position:relative;border-radius:20px;overflow:hidden;min-height:210px;padding:26px 20px 20px;margin-bottom:14px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(140deg,var(--scene-a,#CDE0D2),var(--scene-b,#EAD9C6));box-shadow:var(--shadow);}
+.scene-hero::before,.scene-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.35);}
+.scene-hero::before{width:150px;height:150px;top:-46px;right:-38px;}
+.scene-hero::after{width:92px;height:92px;bottom:-30px;left:-28px;background:rgba(255,255,255,.22);}
+.scene-illu{position:relative;z-index:1;font-size:58px;line-height:1;margin-bottom:auto;text-align:center;padding:8px 0 12px;filter:drop-shadow(0 5px 6px rgba(60,50,40,.18));animation:sc-float 3.2s ease-in-out infinite;user-select:none;}
+@keyframes sc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.scene-scenetag{position:relative;z-index:1;align-self:flex-start;font-size:11.5px;font-weight:700;color:#fff;background:rgba(60,70,60,.42);border-radius:14px;padding:4px 11px;margin-bottom:9px;backdrop-filter:blur(3px);}
+.scene-en{position:relative;z-index:1;font-family:var(--font-en);font-size:20px;line-height:1.4;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(40,40,40,.35);}
+.scene-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px;margin-bottom:12px;}
+.scene-sec-h{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;color:var(--primary-deep);margin-bottom:9px;}
+.scene-sec-h .sc-h-ico{font-size:17px;}
+.scene-sec-body{font-size:14px;line-height:1.75;color:var(--ink);}
+.scene-sec-body .sc-zh{font-weight:600;}
+.scene-sec-body .sc-muted{color:var(--ink-3);}
+.scene-steps{counter-reset:sc;display:flex;flex-direction:column;gap:9px;}
+.scene-step{position:relative;padding-left:32px;font-size:13.5px;line-height:1.65;color:var(--ink);}
+.scene-step::before{counter-increment:sc;content:counter(sc);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.scene-words{display:flex;flex-wrap:wrap;gap:8px;}
+.sc-word{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--primary-soft);border:1px solid var(--line);border-radius:12px;padding:8px 11px;cursor:pointer;transition:transform .12s;}
+.sc-word:active{transform:scale(.94);}
+.sc-word .scw-en{font-family:var(--font-en);font-size:14.5px;font-weight:700;color:var(--primary-deep);}
+.sc-word .scw-ipa{font-size:11px;color:var(--ink-3);}
+.sc-word .scw-zh{font-size:12px;color:var(--ink-2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.scene-cta{display:flex;gap:10px;margin-top:4px;}
+.scene-cta button{flex:1;border:none;border-radius:var(--radius-sm);padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);color:#fff;}
+.scene-cta .sc-listen{background:var(--accent);}
+.scene-cta .sc-prac{background:var(--primary);}
+.scene-empty{text-align:center;color:var(--ink-3);font-size:13px;padding:14px;}
+html.dark .scene-hero{background:linear-gradient(140deg,var(--scene-a,#476054),var(--scene-b,#6b5c4a));}
+html.dark .scene-hero::before,html.dark .scene-hero::after{background:rgba(255,255,255,.08);}
+@media(min-width:720px){
+  #sceneRoot.show{display:flex;align-items:flex-start;justify-content:center;padding:40px 24px;background:rgba(46,58,51,.4);backdrop-filter:blur(4px);}
+  .scene-sheet{position:relative;inset:auto;width:100%;max-width:620px;max-height:calc(100vh - 80px);border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px 24px 40px;}
+}
 
 .ctl-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
 .ctl{flex:1;min-width:120px;border:none;border-radius:var(--radius-sm);padding:13px 10px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);color:#fff;background:var(--primary);display:flex;align-items:center;justify-content:center;gap:7px;}
@@ -702,6 +748,8 @@ input[type=range]{width:110px;accent-color:var(--primary);}
 <div id="matchRoot"></div>
 <!-- 单词消消乐弹层 -->
 <div id="stackRoot"></div>
+<!-- 情景理解卡弹层 -->
+<div id="sceneRoot"></div>
 <!-- 轻提示 -->
 <div class="toast" id="toast"></div>
 <!-- 点词释义气泡 -->
@@ -1336,6 +1384,156 @@ function wordIcon(en,zh){
   let h=0; for(let i=0;i<w.length;i++) h=(h*31+w.charCodeAt(i))>>>0;
   return ICON_FALLBACK[h%ICON_FALLBACK.length];
 }
+
+// ============ 情景理解卡：画面插画 + 中文讲解 + 使用场景（离线，不加载图片） ============
+// 每个分类配一组情景插画（emoji 组合）、柔和渐变配色与使用场景说明
+const SCENE_CFG={
+  daily:     {name:'日常对话', ico:['☕','🗣️','😊'], a:'#CFE3D6', b:'#F0E2CC',
+    usage:'日常生活里跟家人、朋友聊天时最常用，可以直接照着套用。'},
+  business:  {name:'职场商务', ico:['💼','🤝','🏢'], a:'#D3DBE6', b:'#E8DFD0',
+    usage:'工作场合的常用表达，语气礼貌得体，适合开会、沟通或接待客户。'},
+  usshow:    {name:'美剧口语', ico:['📺','🍿','💬'], a:'#E7D6DC', b:'#DCD9EC',
+    usage:'美剧里地道的日常口语，语气自然、带点情绪，学着用会让口语更地道。'},
+  ukshow:    {name:'英剧口语', ico:['🎬','☕','🎭'], a:'#DCE4D8', b:'#E7D9D2',
+    usage:'英剧里的表达，含蓄有分寸，适合体会英式幽默和说话的语气。'},
+  animation: {name:'动画台词', ico:['🎞️','🐣','✨'], a:'#F2DFC4', b:'#E8CFD9',
+    usage:'动画角色说的话，简单又有画面感，特别适合模仿语调和表情。'},
+  literature:{name:'名著经典', ico:['📖','🕯️','🦉'], a:'#D9E0CE', b:'#EAD9C6',
+    usage:'出自名著的经典表达，语言凝练有深意，适合积累高级句式。'},
+  quote:     {name:'名言警句', ico:['💎','🌟','🖋️'], a:'#E2D9E9', b:'#EFE0CB',
+    usage:'名人名言，适合记住用来表达观点、写作文或引用。'},
+  news:      {name:'新闻时政', ico:['📰','🎙️','🌍'], a:'#D6DEE3', b:'#E7DDD4',
+    usage:'新闻、时政里的常见说法，正式规范，适合听懂播报和阅读。'},
+  long:      {name:'长句挑战', ico:['🧩','🔍','📏'], a:'#D8D5E8', b:'#DCE6DA',
+    usage:'较长的句子，先找主干（谁 + 做什么），再看修饰和补充成分。'},
+  passage:   {name:'篇章阅读', ico:['📃','🔎','✍️'], a:'#DCE5D9', b:'#E9DFCE',
+    usage:'篇章里的句子，结合上下文理解会更到位，注意前后逻辑。'},
+  onthisday: {name:'历史上的今天', ico:['📅','🏛️','🗺️'], a:'#E3DCD2', b:'#DCE3E8',
+    usage:'与历史事件相关的表达，常出现在新闻和纪录片的叙述里。'},
+  subtitle:  {name:'影视字幕', ico:['🎬','💬','🍿'], a:'#E7DBD6', b:'#DFE2EC',
+    usage:'影视字幕里的口语，贴近真实对话，适合磨耳朵和学语气。'},
+};
+const SCENE_DEFAULT={name:'日常表达', ico:['🌟','💬','😊'], a:'#CDE0D2', b:'#EAD9C6',
+  usage:'常见的英语表达，记住它就能在相似场景里直接用起来。'};
+// 英文停用词：抽关键词时跳过，保证选出的是有信息量的实词
+const SCENE_STOP=new Set(('a an the and or but if so of to in on at by for from with about into onto over under up down out off as is are was were be been being am do does did done have has had having will would can could should may might must not no yes this that these those it its i me my we our you your he she they them their his her its there here what when where why how who which than then just only also very more most some any all each every both either neither own same such too can\'t don\'t won\'t isn\'t aren\'t wasn\'t weren\'t doesn\'t didn\'t haven\'t hasn\'t hadn\'t couldn\'t wouldn\'t shouldn\'t let\'s it\'s that\'s there\'s').split(' '));
+
+// 从句子里挑出有释义的重点单词（配图标、音标、中文），用于“关键词卡”
+function sceneKeywords(s, limit=5){
+  const tokens=(s.en||'').toLowerCase().match(/[a-z][a-z'-]*/g)||[];
+  const out=[], seen=new Set();
+  for(const raw of tokens){
+    // 跳过缩写/所有格（I'm / don't / it's 等），它们作“重点词”意义不大
+    if(/'/.test(raw)) continue;
+    const w=raw.replace(/^[^a-z']+|[^a-z']+$/g,'');
+    if(w.length<3 || SCENE_STOP.has(w) || seen.has(w)) continue;
+    const info=lookupWord(w);
+    if(!info || !info.entry) continue;
+    let zh=String(info.entry.z||'').replace(/^(art|v|vt|vi|n|pron|prep|conj|adv|adj|a|int|num|aux|abbr)\.\s*/i,'').split(/[,，;；]/)[0].trim();
+    if(!zh) continue;
+    if(zh.length>16) zh=zh.slice(0,16)+'…';
+    seen.add(w);
+    out.push({ en:w, ipa:info.entry.i||'', zh, ico:wordIcon(w, info.entry.z||'') });
+    if(out.length>=limit) break;
+  }
+  return out;
+}
+// 依据分类与句子语气，生成通俗的“怎么用”步骤
+function sceneUsageSteps(s, cfg){
+  const steps=[cfg.usage];
+  const t=String(s.en||'').trim();
+  if(/\?$/.test(t)) steps.push('这是个问句，句尾语调上扬，用来提问或确认信息。');
+  else if(/!/.test(t)) steps.push('语气比较强烈，带感叹或强调，读的时候情绪要跟上。');
+  else if(/^(please|don\'t|let\'s|come|go|do|be|have|take|give|tell|show|keep|stop|try|sit|stand|look|listen|wait)\b/i.test(t)) steps.push('这是祈使句，用来提出请求、建议或叮嘱，语气可以温和一些。');
+  else steps.push('这是陈述句，语气平稳，先听一遍示范再跟读，注意意群之间的停顿。');
+  steps.push('试试把它用在你自己的生活场景里，说一遍比默看一遍记得更牢。');
+  return steps;
+}
+let sceneCtx=null; // { ids, index, id, s }
+function sceneIdForS(s){ return s && s.id; }
+function openScene(id, ids){
+  const s=findSentence(id); if(!s) return;
+  if(!Array.isArray(ids)||!ids.length) ids=[id];
+  ids=[...new Set(ids)];
+  let index=ids.indexOf(id); if(index<0){ ids.unshift(id); index=0; }
+  sceneCtx={ ids, index, id, s };
+  renderSceneSheet();
+  $('#sceneRoot').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeScene(){
+  const root=$('#sceneRoot'); if(!root) return;
+  root.classList.remove('show'); root.innerHTML='';
+  cancelSpeech(); sceneCtx=null;
+  // 若从练习弹层打开，返回后仍保持锁滚动；否则恢复
+  if(!$('#practiceRoot') || !$('#practiceRoot').classList.contains('show')) document.body.style.overflow='';
+}
+function sceneGo(delta){
+  if(!sceneCtx) return;
+  const n=sceneCtx.ids.length; if(n<2) return;
+  sceneCtx.index=(sceneCtx.index+delta+n)%n;
+  sceneCtx.id=sceneCtx.ids[sceneCtx.index];
+  sceneCtx.s=findSentence(sceneCtx.id)||sceneCtx.s;
+  hideWordPop(); cancelSpeech(); renderSceneSheet();
+  const sheet=$('#sceneRoot .scene-sheet'); if(sheet) sheet.scrollTop=0;
+}
+function renderSceneSheet(){
+  if(!sceneCtx) return;
+  const root=$('#sceneRoot'); const s=sceneCtx.s;
+  const cfg=SCENE_CFG[s.cat||'']||SCENE_DEFAULT;
+  const kws=sceneKeywords(s);
+  const steps=sceneUsageSteps(s, cfg);
+  const illu=cfg.ico.join(' ');
+  const zh=String(s.zh||'').trim();
+  let explain;
+  if(zh){
+    explain=`<div class="scene-sec-body"><span class="sc-zh">${esc(zh)}</span>${s.note?`<div class="sc-muted" style="margin-top:7px">💡 ${esc(s.note)}</div>`:''}</div>`;
+  }else if(s.note){
+    explain=`<div class="scene-sec-body"><span class="sc-muted">这句暂无完整译文，先看下面的讲解和关键词，点单词还能查意思：</span><div style="margin-top:7px">💡 ${esc(s.note)}</div></div>`;
+  }else{
+    explain=`<div class="scene-sec-body"><span class="sc-muted">这句没有现成译文，试着点下方关键词逐个看意思，再连起来理解整句。</span></div>`;
+  }
+  root.innerHTML=`<div class="scene-sheet fade-in">
+    <div class="scene-top">
+      <div class="t">🖼️ 情景理解卡</div>
+      <div class="top-acts">
+        <button class="scene-nav" id="scPrev" title="上一句">‹</button>
+        <button class="scene-nav" id="scNext" title="下一句">›</button>
+        <button class="close-btn" id="scClose" title="关闭">✕</button>
+      </div>
+    </div>
+    <div class="scene-hero" style="--scene-a:${cfg.a};--scene-b:${cfg.b}">
+      <div class="scene-illu">${illu}</div>
+      <div class="scene-scenetag">${cfg.name}${s.level?' · '+esc(s.level):''}</div>
+      <div class="scene-en">${esc(s.en)}</div>
+    </div>
+    <div class="scene-card">
+      <div class="scene-sec-h"><span class="sc-h-ico">💬</span>这句话在说什么</div>
+      ${explain}
+    </div>
+    <div class="scene-card">
+      <div class="scene-sec-h"><span class="sc-h-ico">🎯</span>什么时候用</div>
+      <div class="scene-steps">${steps.map(x=>`<div class="scene-step">${esc(x)}</div>`).join('')}</div>
+    </div>
+    ${kws.length?`<div class="scene-card">
+      <div class="scene-sec-h"><span class="sc-h-ico">🔑</span>重点词 · 点一下听发音看释义</div>
+      <div class="scene-words">${kws.map(k=>`<button class="sc-word" data-w="${esc(k.en)}"><span class="scw-en">${k.ico} ${esc(k.en)}</span>${k.ipa?`<span class="scw-ipa">${esc(k.ipa)}</span>`:''}<span class="scw-zh">${esc(k.zh)}</span></button>`).join('')}</div>
+    </div>`:''}
+    <div class="scene-cta">
+      <button class="sc-listen" id="scListen">🔊 听整句</button>
+      <button class="sc-prac" id="scPrac">🎤 去跟读这句</button>
+    </div>
+  </div>`;
+  $('#scClose').onclick=closeScene;
+  $('#scPrev').onclick=()=>sceneGo(-1);
+  $('#scNext').onclick=()=>sceneGo(1);
+  $('#scListen').onclick=(e)=>speakWithBtn(e.currentTarget, s.en);
+  $('#scPrac').onclick=()=>{ const ctx=sceneCtx; closeScene(); if(ctx) openPractice(ctx.id, ctx.ids); };
+  $$('#sceneRoot .sc-word').forEach(b=>b.onclick=(e)=>{
+    e.stopPropagation(); const w=b.dataset.w; speak(w); showWordPop(b, w);
+  });
+}
+
 function buildMatchPool(){
   const POS=/^(art|v|vt|vi|n|pron|prep|conj|adv|adj|a|int|num|aux|abbr)\.\s*/i;
   const clean=(s)=>String(s||'').replace(/\\r/g,' ').replace(/[\r\n]/g,' ').trim();
@@ -2378,7 +2576,10 @@ function renderPracticeSheet(){
   <div class="prac-sheet fade-in">
     <div class="prac-top">
       <div class="t">跟读练习</div>
-      <button class="close-btn" id="pracClose">✕</button>
+      <div class="top-acts" style="display:flex;gap:8px;align-items:center">
+        <button class="scene-btn" id="pracScene" title="查看情景理解卡">🖼️ 情景理解</button>
+        <button class="close-btn" id="pracClose">✕</button>
+      </div>
     </div>
     ${practiceProgressHtml()}
     <div class="mode-row">
@@ -2409,6 +2610,7 @@ function renderPracticeSheet(){
     <div class="result" id="result"></div>
   </div>`;
   $('#pracClose').onclick=closePractice;
+  $('#pracScene').onclick=()=>openScene(s.id, pracCtx.ids);
   $('#btnListen').onclick=()=>{ speakWithBtn($('#btnListen'), s.en); };
   $('#btnRec').onclick=()=>beginRecord();
   $('#btnStop').onclick=()=>{ stopRecognition(); };
@@ -2678,6 +2880,7 @@ function sentenceCard(s, opts={}){
     <div class="meta-row">${badgeHtml(s)}
       <span class="badge level">${wordCount(s.en)} 词</span>
       ${done?'<span class="done-mark">✓ 已达标</span>':''}
+      <button class="scene-btn" data-scene="${s.id}" title="情景理解卡">🖼️ 理解</button>
       <button class="prac-btn ${done?'done':''}" data-open="${s.id}">${opts.btn||'跟读'}</button>
     </div>
   </div>`;
@@ -2955,7 +3158,13 @@ function bindWordCards(view){
 function bindSentenceCards(view){
   const cards=$$('[data-open]',view);
   const ids=[...new Set(cards.map(el=>el.dataset.open))]; // 该容器内的句子队列（去重、保序）
-  cards.forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); openPractice(el.dataset.open, ids); });
+  cards.forEach(el=>el.onclick=(e)=>{
+    e.stopPropagation();
+    // 情景理解卡按钮优先：不进入跟读
+    const sb=e.target.closest('.scene-btn');
+    if(sb){ openScene(sb.dataset.scene, ids); return; }
+    openPractice(el.dataset.open, ids);
+  });
 }
 function emptyHtml(msg){ return `<div class="empty"><div class="e-ico">📭</div>${esc(msg)}</div>`; }
 
