@@ -421,6 +421,56 @@ nav.tabbar{
 .sl-tip{margin-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.7;text-align:center;}
 .stack-level-tag{max-width:430px;margin:0 auto 9px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--primary-deep);font-weight:700;}
 .stack-level-tag span{font-size:11px;color:var(--ink-3);font-weight:500;}
+
+/* ===== 抓大鹅海滩战场：全屏海岸背景 + 乱堆卡片 + 底部道具 ===== */
+.stack-play-sheet{background:#f6e4bd;overflow:hidden;padding-left:10px;padding-right:10px;}
+.stack-play-sheet::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.55),transparent 60%);}
+.stack-topbar{position:relative;z-index:6;max-width:520px;margin:0 auto 6px;display:flex;align-items:center;gap:7px;}
+.stack-pill{border:none;border-radius:999px;padding:8px 15px;font-family:var(--font-en);font-size:16px;font-weight:900;letter-spacing:.3px;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.12),0 7px 14px rgba(70,50,20,.12);min-width:78px;text-align:center;cursor:default;user-select:none;white-space:nowrap;}
+.stack-pill.progress{background:#cdf36a;color:#2b4324;}
+.stack-pill.time{background:#ffc260;color:#5a3410;min-width:92px;}
+.stack-pill.gear{background:#dcf47b;color:#38512d;min-width:44px;width:44px;padding:8px 0;font-size:19px;cursor:pointer;}
+.stack-play-sheet .stack-close{margin-left:auto;width:38px;height:38px;border:none;border-radius:50%;background:rgba(255,255,255,.72);color:#6a5b45;font-size:18px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.stack-level-mini{position:relative;z-index:6;max-width:520px;margin:0 auto 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#6a5638;}
+.stack-level-mini b{color:#3d6b3a;}
+.stack-level-mini .mini-right{display:flex;gap:10px;font-family:var(--font-en);}
+.stack-playfield{position:relative;z-index:2;width:100%;max-width:520px;height:min(64vh,620px);min-height:430px;margin:0 auto;}
+.beach-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:22px;}
+.stack-play-sheet .stack-board{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:none;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;}
+.stack-play-sheet .stack-board::before{display:none;}
+.sk-card{width:18.7%;height:auto;aspect-ratio:1/1;border-radius:17px;border:1px solid rgba(80,60,35,.16);background:linear-gradient(180deg,#fffef9,#fffaf0);box-shadow:0 5px 0 rgba(112,84,48,.16),0 8px 14px rgba(62,43,20,.18),inset 0 1px 0 rgba(255,255,255,.9);transform:rotate(var(--rot,0deg));padding:3px;gap:2px;color:#242424;}
+.sk-card .sk-ico{font-size:clamp(17px,4.4vw,24px);line-height:1;filter:none;}
+.sk-card .sk-text,.sk-card.en .sk-text,.sk-card.zh .sk-text{max-width:100%;font-size:clamp(9.5px,2.5vw,12px);font-weight:800;line-height:1.12;color:#242424;font-family:var(--font-sans);}
+.sk-card.en .sk-text{font-family:var(--font-en);}
+.sk-card.clickable:active{transform:rotate(var(--rot,0deg)) scale(.94);}
+.sk-card.blocked{background:linear-gradient(180deg,#dedede,#c9c9c9);border-color:rgba(70,70,70,.16);color:#5c5c5c;filter:none;box-shadow:0 4px 0 rgba(70,70,70,.16),0 7px 12px rgba(50,50,50,.16);}
+.sk-card.blocked .sk-text{color:#5c5c5c;}
+.sk-card.blocked .sk-ico{filter:grayscale(1);opacity:.72;}
+.stack-play-sheet .stack-tools{position:relative;z-index:6;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;}
+.stack-play-sheet .stack-tools button{border:none;border-radius:999px;background:#8fd44f;color:#fff;font-size:12.5px;font-weight:900;padding:10px 3px;box-shadow:0 4px 0 #5fa532;letter-spacing:.2px;}
+.stack-play-sheet .stack-tools button#skShop{background:#ffb43f;box-shadow:0 4px 0 #da831c;}
+.stack-play-sheet .stack-tools button:disabled{background:#b9c3ad;box-shadow:0 4px 0 #9aa692;opacity:.8;}
+.stack-play-sheet .stack-slot{position:relative;z-index:6;max-width:520px;margin-top:10px;background:transparent;border:none;border-radius:0;padding:0 22px;min-height:58px;box-shadow:none;}
+.stack-play-sheet .stack-slot .ss-label{display:none;}
+.stack-play-sheet .stack-slot .ss-cells{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;position:relative;padding:6px 8px;border-radius:18px;background:rgba(255,255,255,.48);border:1.5px solid rgba(255,255,255,.75);box-shadow:inset 0 2px 7px rgba(92,66,34,.12);}
+.stack-play-sheet .stack-slot .ss-cells::before,.stack-play-sheet .stack-slot .ss-cells::after{position:absolute;bottom:-8px;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(70,50,25,.2));}
+.stack-play-sheet .stack-slot .ss-cells::before{content:'🐚';left:-22px;transform:rotate(-18deg);}
+.stack-play-sheet .stack-slot .ss-cells::after{content:'🐚';right:-22px;transform:rotate(16deg) scaleX(-1);}
+.stack-play-sheet .ss-cell{aspect-ratio:1/1;border-radius:11px;border:1.5px solid rgba(120,95,60,.18);background:rgba(255,255,255,.58);color:#8b7c65;}
+.stack-play-sheet .ss-cell.filled,.stack-play-sheet .ss-cell.filled.zh{background:#fffdf6;border-color:rgba(120,95,60,.3);color:#242424;font-size:9.5px;}
+.stack-play-sheet .ss-cell .ss-ico{font-size:14px;}
+.stack-play-sheet .ss-cell .ss-txt{font-size:8.5px;color:#242424;}
+.stack-play-sheet .stack-foot{display:none;}
+.stack-shop{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(32,28,20,.35);padding:12px;}
+.stack-shop .shop-card{width:100%;max-width:430px;background:#fffaf0;border-radius:22px;padding:18px 16px 16px;box-shadow:0 18px 40px rgba(30,20,10,.32);position:relative;animation:sk-pop .18s;}
+.stack-shop h3{margin:0 0 4px;font-size:18px;color:#4b3a24;}
+.stack-shop .shop-coins{font-family:var(--font-en);font-size:13px;color:#a76b12;font-weight:800;margin-bottom:12px;}
+.stack-shop .shop-close{position:absolute;top:10px;right:12px;border:none;background:transparent;color:#8b7c65;font-size:18px;cursor:pointer;}
+.stack-shop .shop-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stack-shop .shop-items button{border:none;border-radius:14px;background:#fff;border:1.5px solid #ead9b8;padding:12px 5px;font-size:22px;cursor:pointer;box-shadow:0 3px 0 #e3cda4;}
+.stack-shop .shop-items button b{display:block;font-size:12px;color:#4b3a24;margin-top:4px;}
+.stack-shop .shop-items button span{display:block;font-family:var(--font-en);font-size:11px;color:#b27718;font-weight:800;margin-top:2px;}
+@keyframes sk-pop{from{transform:scale(.6);opacity:.4}to{transform:scale(1);opacity:1}}
 @media(max-width:400px){.sk-card .sk-ico{font-size:13px}.sk-card .sk-text{font-size:9px}.sk-card.en .sk-text{font-size:10px}.ss-cell .ss-ico{font-size:10px}.ss-cell .ss-txt{font-size:8px}.sl-grid{gap:6px}.sl-lv{border-radius:10px}.sl-lv .sl-num{font-size:16px}.sl-lv .sl-name{font-size:9px}.sl-lv .sl-meta{font-size:8px}.sl-head{padding:12px}}
 
 /* —— 情景理解卡：画面 + 中文讲解 + 使用场景 —— */
@@ -869,6 +919,7 @@ const store = {
   stackBest:0,      // 单词消消乐历史最高分
   stackLevels:{},   // 单词消消乐闯关：{关卡号:{stars,score,secs,ts}}
   stackUnlocked:1,  // 单词消消乐已解锁到第几关
+  stackCoins:120,   // 单词消消乐海边小铺金币
 };
 const STACK_TOTAL_LEVELS=30;
 function loadStore(){
@@ -885,6 +936,7 @@ function loadStore(){
       const r=store.stackLevels[k]; return (r&&r.stars)?Math.max(m,Number(k)||0):m;
     },0);
     store.stackUnlocked=Math.max(1,Math.min(STACK_TOTAL_LEVELS,Math.max(Number(store.stackUnlocked)||1,maxCleared+1)));
+    if(typeof store.stackCoins!=='number'||!isFinite(store.stackCoins)) store.stackCoins=120;
   }catch(e){ console.warn('store 读取失败', e); }
 }
 function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }
@@ -1741,7 +1793,8 @@ function openMatchGame(){
 // 玩法：多层卡片堆叠，上层遮住下层，只能点「最上层无遮挡」的卡；点中的卡进底部暂存栏（7 格）；
 // 凑齐同一个词的 3 张卡（英文/中文混搭）即消除；暂存栏塞满且无法消除则失败，清空全部卡通关。
 const STACK={ cards:[], slot:[], pool:[], levelIdx:1, cfg:null, level:'easy', score:0, combo:0, maxCombo:0, cleared:0, total:0,
-  shuffleLeft:2, undoLeft:2, running:false, lock:false, startTs:0, timer:null, lastTaken:null };
+  shuffleLeft:2, undoLeft:2, addLeft:1, running:false, lock:false, startTs:0, deadline:0, limit:240, timer:null, lastTaken:null,
+  shopOpen:false, shopTs:0 };
 // 30 关闯关地图：三章各 10 关，章内词数/层数递增；星级按用时评定，通关后解锁下一关
 const STACK_CHAPTERS=[
   {k:'easy', name:'新手村', icon:'🌱', sub:'6 词起 · 18 张', baseN:6, baseL:3},
@@ -1759,8 +1812,8 @@ function stackLevelCfg(idx){
   const n=c.baseN+Math.min(2,Math.floor((local-1)/4));
   const layers=Math.min(6,c.baseL+(local>=8?1:0));
   return {idx,chapter:ch,local,n,layers,
-    par:Math.round(25+n*7+layers*5),
-    shuffle:idx<=10?2:1, undo:idx<=20?2:1,
+    par:Math.round(25+n*7+layers*5), limit:240,
+    shuffle:idx<=10?2:1, undo:idx<=20?2:1, add:1,
     name:STACK_NAMES[ch][local-1], chapterName:c.name, icon:c.icon};
 }
 function stackProgress(){
@@ -1792,10 +1845,11 @@ function buildStackDeck(level){
   });
   // 2) 整副牌彻底洗牌（Fisher-Yates）——这是抓大鹅保证"每次都乱、同类分散"的核心步骤
   const deck=stackShuffle(cards);
-  // 3) 生成错落堆叠卡位（抓大鹅式金字塔）：底层铺开、上层从下层错位叠上去，每局位置全随机
+  // 3) 生成真正乱堆的卡位：底层随机撒开、上层从下层错位压上去，每局位置全变，没有网格感
   const n=deck.length, L=cfg.layers;
   const CW=58, CH=42, W=300, H=270;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const rand=(a,b)=>a+Math.random()*(b-a);
   // 3a) 金字塔分层：底层权重最大、顶层最小（底层多、顶层少，像一堆卡片）
   const weights=[]; for(let l=0;l<L;l++) weights.push(L-l);
   const wsum=weights.reduce((a,b)=>a+b,0);
@@ -1806,30 +1860,29 @@ function buildStackDeck(level){
     if(diff>0){ counts[idx]++; diff--; }
     else if(counts[idx]>2){ counts[idx]--; diff++; }
   }
-  // 3b) 逐层放卡位：底层=网格铺开+较大抖动；上层=从下层位置轮转取锚点+随机偏移，形成压住与错落感
+  // 3b) 底层拒绝采样：尽量分散但不排成网格，允许边缘轻微相接；上层围绕下层锚点随机错位叠放
   const slots=[]; let prevSlots=[];
   for(let l=0;l<L;l++){
     const cnt=counts[l], layerSlots=[];
     if(l===0){
-      const cols=Math.max(3,Math.ceil(Math.sqrt(cnt*W/H)));
-      const rows=Math.max(3,Math.ceil(cnt/cols));
-      const sx=cols>1?(W-CW)/(cols-1)*0.92:0, sy=rows>1?(H-CH)/(rows-1)*0.92:0;
-      const gw=(cols-1)*sx, gh=(rows-1)*sy;
-      const bx=(W-CW-gw)/2, by=(H-CH-gh)/2;
       for(let j=0;j<cnt;j++){
-        const r=Math.floor(j/cols), col=j%cols;
-        layerSlots.push({
-          x:clamp(bx+col*sx+(Math.random()*2-1)*sx*0.3, 2, W-CW-2),
-          y:clamp(by+r*sy+(Math.random()*2-1)*sy*0.3, 2, H-CH-2)
-        });
+        let best=null, bestD=-1;
+        for(let t=0;t<90;t++){
+          const p={x:clamp(rand(4,W-CW-4),2,W-CW-2), y:clamp(rand(6,H-CH-6),2,H-CH-2)};
+          let d=layerSlots.length?Infinity:999;
+          for(const q of layerSlots) d=Math.min(d,Math.hypot((p.x-q.x)*0.9,p.y-q.y));
+          if(d>bestD){ bestD=d; best=p; }
+          if(d>CW*0.42) break;
+        }
+        layerSlots.push(best||{x:rand(4,W-CW-4),y:rand(6,H-CH-6)});
       }
     }else{
       const anchors=stackShuffle(prevSlots);
       for(let j=0;j<cnt;j++){
         const a=anchors[j%anchors.length]||{x:(W-CW)/2,y:(H-CH)/2};
         layerSlots.push({
-          x:clamp(a.x+(Math.random()*2-1)*24, 2, W-CW-2),
-          y:clamp(a.y+(Math.random()*2-1)*20, 2, H-CH-2)
+          x:clamp(a.x+rand(-30,30),2,W-CW-2),
+          y:clamp(a.y+rand(-24,24),2,H-CH-2)
         });
       }
     }
@@ -1839,6 +1892,40 @@ function buildStackDeck(level){
   // 4) 洗好的牌按顺序填入卡位：同类因洗牌分散；每次调用卡位都重新随机，同关重玩位置也全变
   deck.forEach((c,i)=>{ if(slots[i]){ c.x=slots[i].x; c.y=slots[i].y; c.layer=slots[i].layer; } });
   return deck.map((c,i)=>({...c, id:i})); // 重排 id，避免 id 与生成顺序相关
+}
+// 卡片展示文案：去掉词性前缀，像参考图一样只露出单词/中文；匹配仍用原始 key
+function stackFaceText(c){
+  const s=String(c&&c.text||'');
+  return s.replace(/^(art|v|vt|vi|n|pron|prep|conj|adv|adj|a|int|num|aux|abbr)\.\s*/i,'').trim()||s;
+}
+// 内联海滩背景：不依赖外部图片，离线也能显示；与卡片/道具同屏叠放
+function beachArt(){
+  return `<svg class="beach-art" viewBox="0 0 500 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48c5d6"/><stop offset="1" stop-color="#8de1dc"/></linearGradient>
+      <linearGradient id="sandG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3b5"/><stop offset="1" stop-color="#edd09a"/></linearGradient>
+      <filter id="softG"><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <rect width="500" height="640" fill="url(#sandG)"/>
+    <path d="M0 0H500V150C448 136 407 176 354 160C300 144 258 180 205 166C151 152 104 186 52 170C32 164 16 158 0 154Z" fill="url(#seaG)"/>
+    <path d="M0 145C55 164 103 130 158 151C214 172 260 132 316 153C371 174 424 132 500 158" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="10" stroke-linecap="round" filter="url(#softG)"/>
+    <path d="M0 164C58 184 112 152 168 173C224 194 272 155 330 176C388 197 438 160 500 181" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M20 250c60-12 110 8 170-4M300 340c58-14 112 6 168-6M40 540c70-14 126 8 198-5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-12 470C88 438 166 488 256 466C344 444 416 486 512 456" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-10 492C82 466 164 510 252 490C340 470 420 508 510 480" fill="none" stroke="rgba(89,189,193,.35)" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#354b52" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M388 74c20-18 44-18 58 0 16-18 40-16 54 4-22-6-38-2-54 12-14-12-30-16-58-16z"/>
+      <path d="M262 52c14-13 32-13 43 0 12-13 30-11 40 3-16-4-28-1-40 9-10-9-22-12-43-12z"/>
+      <path d="M18 360c14-13 32-13 43 0 12-13 30-11 40 3-16-4-28-1-40 9-10-9-22-12-43-12z" opacity=".85"/>
+    </g>
+    <g fill="#2d4650"><circle cx="446" cy="79" r="2.3"/><circle cx="298" cy="55" r="1.9"/><circle cx="58" cy="365" r="1.9"/></g>
+    <g opacity=".85">
+      <path d="M44 604c-24-16-34-38-16-52 18-14 42 2 48 26 6-24 30-40 48-26 18 14 8 36-16 52-12 8-20 14-32 25-12-11-20-17-32-25z" fill="#f5a8a8" stroke="#d88989" stroke-width="2"/>
+      <path d="M430 626c-30-18-42-46-20-62 22-16 50 2 58 32 8-30 36-48 58-32 22 16 10 44-20 62-14 9-24 17-38 29-14-12-24-20-38-29z" fill="#e9b876" stroke="#c99255" stroke-width="2"/>
+      <path d="M432 590c8 12 10 22 8 34M446 586c4 14 4 26 0 38M460 590c-2 12-2 22 2 32" fill="none" stroke="#c99255" stroke-width="2" opacity=".7"/>
+    </g>
+    <g fill="rgba(255,255,255,.7)"><circle cx="72" cy="214" r="4"/><circle cx="92" cy="232" r="2.5"/><circle cx="418" cy="252" r="3.5"/><circle cx="394" cy="278" r="2"/></g>
+  </svg>`;
 }
 // 是否被更上层的卡遮挡（矩形相交判定，逻辑坐标）
 function stackBlocked(card){
@@ -1853,7 +1940,8 @@ function stackDraw(){
   const live=STACK.cards.filter(c=>!c.taken);
   board.innerHTML=live.map(c=>{
     const blocked=stackBlocked(c);
-    return `<div class="sk-card ${c.face} ${blocked?'blocked':'clickable'}" data-id="${c.id}" title="${esc(c.text)}" style="left:${(c.x/300*100).toFixed(2)}%;top:${(c.y/270*100).toFixed(2)}%;z-index:${c.layer*100+c.id}"><span class="sk-ico">${c.icon||'🌟'}</span><span class="sk-text">${esc(c.text)}</span></div>`;
+    const rot=((c.id%7)-3)*1.1;
+    return `<div class="sk-card ${c.face} ${blocked?'blocked':'clickable'}" data-id="${c.id}" title="${esc(c.text)}" style="left:${(c.x/300*100).toFixed(2)}%;top:${(c.y/270*100).toFixed(2)}%;z-index:${c.layer*100+c.id};--rot:${rot.toFixed(1)}deg"><span class="sk-ico">${c.icon||'🌟'}</span><span class="sk-text">${esc(stackFaceText(c))}</span></div>`;
   }).join('');
 }
 function stackDrawSlot(){
@@ -1861,19 +1949,66 @@ function stackDrawSlot(){
   let html='';
   for(let i=0;i<7;i++){
     const c=STACK.slot[i];
-    html+=c?`<div class="ss-cell filled ${c.face}" data-i="${i}" title="${esc(c.text)}"><span class="ss-ico">${c.icon||'🌟'}</span><span class="ss-txt">${esc(c.text)}</span></div>`:'<div class="ss-cell"></div>';
+    html+=c?`<div class="ss-cell filled ${c.face}" data-i="${i}" title="${esc(c.text)}"><span class="ss-ico">${c.icon||'🌟'}</span><span class="ss-txt">${esc(stackFaceText(c))}</span></div>`:'<div class="ss-cell"></div>';
   }
   cells.innerHTML=html;
 }
 function stackHud(){
-  const t=$('#skTime'), s=$('#skScore'), c=$('#skCombo');
-  const secs=STACK.running?Math.floor((Date.now()-STACK.startTs)/1000):0;
-  if(t) t.textContent=secs+'s';
+  const left=Math.max(0,Math.ceil((STACK.deadline-Date.now())/1000));
+  const mm=Math.floor(left/60), ss=String(left%60).padStart(2,'0');
+  const t=$('#skTime'), s=$('#skScore'), c=$('#skCombo'), p=$('#skProgress');
+  if(t) t.textContent=mm+':'+ss;
   if(s) s.textContent=STACK.score;
   if(c) c.textContent=STACK.cleared+'/'+STACK.total;
-  const sh=$('#skShuffle'), su=$('#skUndo');
-  if(sh){ sh.disabled=STACK.shuffleLeft<=0||!STACK.running; sh.textContent='🔀 打乱 ×'+STACK.shuffleLeft; }
-  if(su){ su.disabled=STACK.undoLeft<=0||!STACK.running||STACK.slot.length===0; su.textContent='↩ 撤回 ×'+STACK.undoLeft; }
+  if(p) p.textContent=Math.round((STACK.total?STACK.cleared/STACK.total:0)*100)+'%';
+  const sh=$('#skShuffle'), su=$('#skUndo'), sa=$('#skTimeBoost'), sp=$('#skShop');
+  if(sh){ sh.disabled=STACK.shuffleLeft<=0||!STACK.running; sh.textContent='打乱 '+STACK.shuffleLeft; }
+  if(su){ su.disabled=STACK.undoLeft<=0||!STACK.running||STACK.slot.length===0; su.textContent='撤回 '+STACK.undoLeft; }
+  if(sa){ sa.disabled=STACK.addLeft<=0||!STACK.running; sa.textContent='加时 '+STACK.addLeft; }
+  if(sp) sp.textContent='商店 💰'+(Number(store.stackCoins)||0);
+}
+function stackAddTime(){
+  if(!STACK.running||STACK.lock||STACK.addLeft<=0) return;
+  STACK.deadline+=30000; STACK.addLeft--; playSfx('button'); toast('加时 +30 秒'); stackHud();
+}
+function stackShopHtml(){
+  const coins=Number(store.stackCoins)||0;
+  return `<div class="stack-shop" id="stackShopLayer">
+    <div class="shop-card">
+      <button class="shop-close" id="shopClose" title="关闭">✕</button>
+      <h3>🏖️ 海边小铺</h3>
+      <div class="shop-coins">💰 ${coins} 金币</div>
+      <div class="shop-items">
+        <button data-buy="shuffle">🔀<b>打乱 +1</b><span>60 金币</span></button>
+        <button data-buy="time">⏱️<b>加时 +1</b><span>80 金币</span></button>
+        <button data-buy="undo">↩️<b>撤回 +1</b><span>100 金币</span></button>
+      </div>
+    </div>
+  </div>`;
+}
+function openStackShop(){
+  if(!STACK.running||STACK.lock||$('#stackShopLayer')) return;
+  const sheet=$('#stackRoot .stack-sheet'); if(!sheet) return;
+  STACK.shopOpen=true; STACK.shopTs=Date.now();
+  sheet.insertAdjacentHTML('beforeend',stackShopHtml());
+  $('#shopClose').onclick=closeStackShop;
+  $$('#stackShopLayer [data-buy]').forEach(b=>{ b.onclick=()=>buyStackItem(b.dataset.buy); });
+}
+function closeStackShop(){
+  if(!$('#stackShopLayer')) return;
+  $('#stackShopLayer').remove();
+  if(STACK.shopTs) STACK.deadline+=Date.now()-STACK.shopTs;
+  STACK.shopOpen=false; STACK.shopTs=0; stackHud();
+}
+function buyStackItem(type){
+  const price={shuffle:60,time:80,undo:100}[type]; if(!price) return;
+  const coins=Number(store.stackCoins)||0;
+  if(coins<price){ toast('金币不够，通关可以赚金币'); return; }
+  store.stackCoins=coins-price; saveStore();
+  if(type==='shuffle') STACK.shuffleLeft++;
+  else if(type==='time') STACK.addLeft++;
+  else if(type==='undo') STACK.undoLeft++;
+  playSfx('button'); toast('购买成功！'); closeStackShop(); stackHud();
 }
 function stackTake(id){
   if(!STACK.running||STACK.lock) return;
@@ -1968,35 +2103,51 @@ function stackBegin(idx){
   if(!deck.length){ toast('词库不足，无法开局'); return; }
   STACK.cards=deck; STACK.slot=[]; STACK.total=deck.length/3; STACK.cleared=0;
   STACK.score=0; STACK.combo=0; STACK.maxCombo=0;
-  STACK.shuffleLeft=cfg.shuffle; STACK.undoLeft=cfg.undo;
+  STACK.shuffleLeft=cfg.shuffle; STACK.undoLeft=cfg.undo; STACK.addLeft=cfg.add||1;
+  STACK.limit=cfg.limit||240; STACK.deadline=Date.now()+STACK.limit*1000;
+  STACK.shopOpen=false; STACK.shopTs=0;
   STACK.lock=false; STACK.lastTaken=null; STACK.running=true; STACK.startTs=Date.now();
-  root.innerHTML=`<div class="stack-sheet">
-    <div class="match-top"><div class="t">🪿 单词消消乐</div><div class="top-acts">${sfxBtnHtml('stSfx')}<button class="close-btn" id="stClose" title="退出">✕</button></div></div>
-    <div class="stack-level-tag"><div>第 ${cfg.idx}/${STACK_TOTAL_LEVELS} 关 · ${cfg.name}<span>（${cfg.chapterName}）</span></div><div>★★★ ≤ ${Math.round(cfg.par*0.6)}s</div></div>
-    <div class="stack-hud">
-      <div class="sh"><div class="sh-l">用时</div><div class="sh-v" id="skTime">0s</div></div>
-      <div class="sh"><div class="sh-l">得分</div><div class="sh-v" id="skScore">0</div></div>
-      <div class="sh"><div class="sh-l">已消</div><div class="sh-v" id="skCombo">0/${STACK.total}</div></div>
+  root.innerHTML=`<div class="stack-sheet stack-play-sheet">
+    <div class="stack-topbar">
+      <div class="stack-pill progress" id="skProgress">0%</div>
+      <div class="stack-pill time" id="skTime">4:00</div>
+      <button class="stack-pill gear" id="skHelp" title="玩法说明">⚙</button>
+      <button class="stack-close" id="stClose" title="退出">✕</button>
+    </div>
+    <div class="stack-level-mini">
+      <span>第 ${cfg.idx}/${STACK_TOTAL_LEVELS} 关 · ${cfg.name} <b>${cfg.chapterName}</b></span>
+      <span class="mini-right"><span>得分 <b id="skScore">0</b></span><span>已消 <b id="skCombo">0/${STACK.total}</b></span></span>
+    </div>
+    <div class="stack-playfield">
+      ${beachArt()}
+      <div class="stack-board" id="stackBoard"></div>
     </div>
     <div class="stack-tools">
-      <button id="skShuffle">🔀 打乱 ×${cfg.shuffle}</button>
-      <button id="skUndo">↩ 撤回 ×${cfg.undo}</button>
+      <button id="skShop">商店 💰${Number(store.stackCoins)||0}</button>
+      <button id="skShuffle">打乱 ${cfg.shuffle}</button>
+      <button id="skTimeBoost">加时 ${cfg.add||1}</button>
+      <button id="skUndo">撤回 ${cfg.undo}</button>
     </div>
-    <div class="stack-board" id="stackBoard"></div>
     <div class="stack-slot"><div class="ss-label">暂存栏 · 满 7 格失败</div><div class="ss-cells" id="ssCells"></div></div>
-    <div class="stack-foot">点亮的卡可点 · 灰卡被上层挡住 · 凑同一词的 3 张即消除</div>
   </div>`;
   $('#stClose').onclick=closeStackGame;
-  bindSfxBtn('stSfx');
+  $('#skHelp').onclick=()=>toast('点最上层没被压住的卡；凑齐同一词的 3 张就消除；灰卡被压住，先清上面的。');
   $('#stackBoard').onclick=(e)=>{ const el=e.target.closest('.sk-card.clickable'); if(el) stackTake(Number(el.dataset.id)); };
   $('#skShuffle').onclick=stackReshuffle;
   $('#skUndo').onclick=stackUndo;
+  $('#skTimeBoost').onclick=stackAddTime;
+  $('#skShop').onclick=openStackShop;
   stackDraw(); stackDrawSlot(); stackHud();
   clearInterval(STACK.timer);
-  STACK.timer=setInterval(()=>{ if(STACK.running) stackHud(); },1000);
+  STACK.timer=setInterval(()=>{
+    if(!STACK.running) return;
+    stackHud();
+    if(!STACK.shopOpen && Date.now()>=STACK.deadline) stackEnd(false,'时间到！');
+  },1000);
 }
-function stackEnd(win){
+function stackEnd(win, reason){
   STACK.running=false; clearInterval(STACK.timer); STACK.timer=null; cancelSpeech(); playSfx(win?'win':'fail');
+  reason=reason||'暂存栏满了';
   const secs=Math.floor((Date.now()-STACK.startTs)/1000);
   const idx=STACK.levelIdx||1, cfg=STACK.cfg||stackLevelCfg(idx);
   let stars=0, levelNew=false;
@@ -2009,6 +2160,7 @@ function stackEnd(win){
       store.stackLevels[idx]={stars,score:STACK.score,secs,ts:Date.now()};
     }
     if(idx<STACK_TOTAL_LEVELS && idx>=Number(store.stackUnlocked||1)) store.stackUnlocked=idx+1;
+    store.stackCoins=(Number(store.stackCoins)||0)+30+stars*20; // 通关赚金币，可在海边小铺买道具
     saveStore();
   }
   const score=STACK.score, best=Number(store.stackBest||0), newBest=score>best;
@@ -2018,8 +2170,8 @@ function stackEnd(win){
   root.innerHTML=`<div class="stack-sheet"><div class="stack-setup stack-over" style="margin-top:12vh">
     <button class="so-close" id="stClose2" title="关闭">✕</button>
     <div class="so-ico">${win?(stars===3?'🏆':'🎉'):'😵'}</div>
-    <h2>${win?`第 ${idx} 关${levelNew?'新纪录！':'通过！'}`:'暂存栏满了'}</h2>
-    <p>${win?`${cfg.chapterName} · ${cfg.name} · ${stars===3?'完美三星！用时够短':'再快一点就能拿到三星'}`:'再试一次，优先消上层的卡、留意同一词的英中文。'}</p>
+    <h2>${win?`第 ${idx} 关${levelNew?'新纪录！':'通过！'}`:reason}</h2>
+    <p>${win?`${cfg.chapterName} · ${cfg.name} · ${stars===3?'完美三星！用时够短':'再快一点就能拿到三星'}${` · 金币 +${30+stars*20}`}`:'再试一次，优先消上层的卡、留意同一词的英中文。'}</p>
     ${win?`<div class="so-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3-stars)}</span></div>`:''}
     <div class="so-score">${score}</div>
     ${newBest?'<div style="font-size:12px;color:var(--warn);font-weight:700;margin-top:6px">🎉 刷新最高纪录</div>':''}
@@ -3267,7 +3419,7 @@ const HELP_STEPS = {
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档首次下载约 36MB 后离线可用，音质自然、人名也念得准；想要更好音质可切到高音质档（约 82MB，8 音色）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，像抓大鹅一样：点最上层没被挡住的卡片送进下方格子，凑齐同一个单词的 3 张卡（英文+中文）就消除，全部清空即通关。格子满 7 个消不掉就失败。有「打乱」和「撤回」各 2 次道具，每点一张卡都会朗读该词，不计时压力。可选轻松/标准/挑战三档难度，最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'添加到主屏幕（可选）', s:'Safari 底部「分享」→「添加到主屏幕」，之后像 App 一样全屏打开。换图标需先删除旧图标再重新添加。'},
   ],
@@ -3279,7 +3431,7 @@ const HELP_STEPS = {
     {t:'朗读机械 / 人名念不准', s:'到「更多 › 朗读设置」把「示范音源」切成「神经语音包」，默认轻量档联网下载约 36MB 后即可离线使用，音质自然、人名也念得准；追求更好音质可切高音质档（约 82MB）。跟读评分会自动忽略人名，不影响正确率。'},
     {t:'点单词听发音 + 看释义', s:'句子里的任意单词都可以点一下单独听发音，并弹出音标和中文释义（来自内置词库，离线可用）；标点不会被读出来。'},
     {t:'单词速配小游戏', s:'在首页点「单词速配」卡片开始，选 30/60/120 秒。左边英文、右边中文各点一个配对，配对了会自动换新词并朗读该词，连击越高分越高，成绩会保存在本机。'},
-    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，像抓大鹅一样：点最上层没被挡住的卡片送进下方格子，凑齐同一个单词的 3 张卡（英文+中文）就消除，全部清空即通关。格子满 7 个消不掉就失败。有「打乱」和「撤回」各 2 次道具，每点一张卡都会朗读该词，不计时压力。可选轻松/标准/挑战三档难度，最高分存本机。'},
+    {t:'单词消消乐（抓大鹅玩法）', s:'在首页点「单词消消乐」卡片，进入海滩乱堆战场：点最上层没被压住的卡送进下方 7 格暂存栏，凑齐同一个词的 3 张卡（英文+中文混搭）就消除，全部清空即通关。顶部 4 分钟倒计时，时间到或暂存栏满 7 格即失败。底部有商店、打乱、加时、撤回四个按钮，通关赚金币可买道具；每点一张卡都会朗读该词。30 关三章通关式闯关，星级和最高分存本机。'},
     {t:'读得慢，识别提前结束', s:'到「更多 › 朗读设置」把「识别耐心度」调成「宽松」或「很慢」（默认宽松），句中停顿就不会被当成说完；读完也可点「停止」手动结束。'},
     {t:'听不清 / 识别不准', s:'靠近麦克风、减少背景噪音；说话保持正常语速。识别是按词比对打分，读完整句效果最好。'},
     {t:'添加到主屏幕（可选）', s:'浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开（菜单位置因浏览器而异）。'},
