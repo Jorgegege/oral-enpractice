@@ -671,6 +671,15 @@ function waitFor(fn, timeout = 6000, interval = 50) {
         return afterZh===0 && afterEn===1;
       }finally{ window.speak=realSpeak; STACK.slot=[]; STACK.cards.forEach(function(c){c.taken=false;}); stackDrawSlot(); }
     })()`)===true;
+    // 点英文卡走 quick 低延迟通道（speak 第二参数带 quick:true）
+    results['消消乐点卡用低延迟朗读通道'] = window.eval(`(function(){
+      var realSpeak=window.speak, opts=[]; window.speak=function(t,o){opts.push(o);};
+      try{
+        var en=STACK.cards.find(function(c){return c.face==='en'&&!c.taken&&!stackBlocked(c);});
+        if(!en) return false; stackTake(en.id);
+        return opts.length===1 && !!(opts[0]&&opts[0].quick===true);
+      }finally{ window.speak=realSpeak; STACK.slot=[]; STACK.cards.forEach(function(c){c.taken=false;}); stackDrawSlot(); }
+    })()`)===true;
     // 点一张可点卡进暂存栏
     window.eval(`(function(){var c=STACK.cards.find(function(x){return !x.taken&&!stackBlocked(x);});stackTake(c.id);})()`);
     await sleep(30);
@@ -787,6 +796,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐倒计时与加时道具'] === true &&
     results['消消乐海边小铺可购买道具'] === true &&
     results['消消乐中文卡不朗读英文卡朗读'] === true &&
+    results['消消乐点卡用低延迟朗读通道'] === true &&
     results['消消乐点卡进暂存栏'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
     results['消消乐消除后显示词义小窗口'] === true &&
