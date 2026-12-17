@@ -613,13 +613,19 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       var pyramid=lay[layKeys[0]]>lay[layKeys[layKeys.length-1]];
       function sig(){return buildStackDeck(21).map(function(c){return c.x.toFixed(1)+','+c.y.toFixed(1)+','+c.layer;}).sort().join('|');}
       var layoutA=sig(), layoutB=sig();
+      // 每次进入换词：连续两次抽词的词集合应不同
+      function keySig(){var d=buildStackDeck(1), s={}; d.forEach(function(c){s[c.key]=1;}); return Object.keys(s).sort().join('|');}
+      var wordsA=keySig(), wordsB=keySig();
       return {first:stat(1), hard:stat(21), cfg1:stackLevelCfg(1), cfg30:stackLevelCfg(30),
         shuffle:{changed:before!==after, inBounds:inBounds, each3:Object.keys(cnt2).every(function(k){return cnt2[k]===3;})},
-        pyramid:pyramid, perLayer:layKeys.map(function(k){return lay[k];}), layoutsDiffer:layoutA!==layoutB};
+        pyramid:pyramid, perLayer:layKeys.map(function(k){return lay[k];}), layoutsDiffer:layoutA!==layoutB,
+        wordsDiffer:wordsA!==wordsB};
     })()`);
-    results['消消乐牌堆每词三张且分层'] = deck.first.len===18 && deck.first.keys===6 && deck.first.each3 && deck.first.faces && deck.first.layered
-      && deck.hard.len===36 && deck.hard.keys===12 && deck.hard.each3
-      && deck.cfg1.n===6 && deck.cfg30.n===14 && deck.cfg30.par>deck.cfg1.par;
+    results['消消乐牌堆每词三张且分层'] = deck.first.len===24 && deck.first.keys===8 && deck.first.each3 && deck.first.faces && deck.first.layered
+      && deck.hard.len===42 && deck.hard.keys===14 && deck.hard.each3
+      && deck.cfg1.n===8 && deck.cfg30.n===17 && deck.cfg30.par>deck.cfg1.par;
+    results['消消乐每局随机换词'] = deck.wordsDiffer===true;
+    results['消消乐时长随关卡增大'] = deck.cfg1.limit>=300 && deck.cfg30.limit>deck.cfg1.limit && deck.cfg30.n>deck.cfg1.n;
     // 抓大鹅式乱序：同词三张分散（平均散落>120、平均跨>1层），洗牌道具坐标合法且保持每词三张
     // 可玩性版：同词三张落在相近层（平均跨层≤2，不再隔好几层），但仍横向散开、每局位置全变
     results['消消乐同词三张落在相近层可凑齐'] = deck.hard.avgLayers<=2 && deck.hard.avgLayers>=1
@@ -628,10 +634,10 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐金字塔分层且每局位置全变'] = deck.pyramid===true && deck.layoutsDiffer===true;
     // 点第 1 关开局
     window.eval(`document.querySelector('#stGrid .sl-lv[data-i="1"]').click()`); await sleep(60);
-    results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===18
+    results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===24
       && document.querySelectorAll('#stackBoard .sk-card.clickable').length>0
-      && window.eval('STACK.running')===true && window.eval('STACK.total')===6 && window.eval('STACK.levelIdx')===1;
-    results['消消乐卡片带词义图标'] = document.querySelectorAll('#stackBoard .sk-card .sk-ico').length===18
+      && window.eval('STACK.running')===true && window.eval('STACK.total')===8 && window.eval('STACK.levelIdx')===1;
+    results['消消乐卡片带词义图标'] = document.querySelectorAll('#stackBoard .sk-card .sk-ico').length===24
       && window.eval('STACK.cards.every(function(c){return !!c.icon;})')===true;
     // 💡 提示：点一次高亮若干可点卡，次数减 1
     results['消消乐提示高亮可消组'] = window.eval(`(function(){
@@ -671,6 +677,23 @@ function waitFor(fn, timeout = 6000, interval = 50) {
         return afterZh===0 && afterEn===1;
       }finally{ window.speak=realSpeak; STACK.slot=[]; STACK.cards.forEach(function(c){c.taken=false;}); stackDrawSlot(); }
     })()`)===true;
+    // 语音看门狗：点卡 quick 朗读若 2s 内未出声会被放弃；游戏结束强制停音且二次 cancel
+    const wdSetup = window.eval(`(function(){
+      window.__wdHas = typeof clearSpeakWatchdog==='function' && typeof stopGameSpeech==='function'
+        && typeof armSpeakWatchdog==='function';
+      window.__wdCancel=0;
+      window.__wdRealCancel=window.speechSynthesis.cancel;
+      window.speechSynthesis.cancel=function(){ window.__wdCancel++; };
+      stopGameSpeech();
+      return window.__wdCancel>=1; // 立即 cancel 一次
+    })()`);
+    await sleep(90);
+    const wdFinal = window.eval(`(function(){
+      var ok=window.speechSynthesis.cancel;
+      window.speechSynthesis.cancel=window.__wdRealCancel;
+      return {has:window.__wdHas, count:window.__wdCancel};
+    })()`);
+    results['消消乐语音看门狗与结束强停'] = wdSetup===true && wdFinal.has===true && wdFinal.count>=2;
     // 点英文卡走 quick 低延迟通道（speak 第二参数带 quick:true）
     results['消消乐点卡用低延迟朗读通道'] = window.eval(`(function(){
       var realSpeak=window.speak, opts=[]; window.speak=function(t,o){opts.push(o);};
@@ -787,6 +810,8 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐30关地图仅首关解锁'] === true &&
     results['消消乐未解锁关卡不可进入'] === true &&
     results['消消乐牌堆每词三张且分层'] === true &&
+    results['消消乐每局随机换词'] === true &&
+    results['消消乐时长随关卡增大'] === true &&
     results['消消乐同词三张落在相近层可凑齐'] === true &&
     results['消消乐提示高亮可消组'] === true &&
     results['消消乐洗牌道具整体重排坐标且守恒'] === true &&
@@ -796,6 +821,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐倒计时与加时道具'] === true &&
     results['消消乐海边小铺可购买道具'] === true &&
     results['消消乐中文卡不朗读英文卡朗读'] === true &&
+    results['消消乐语音看门狗与结束强停'] === true &&
     results['消消乐点卡用低延迟朗读通道'] === true &&
     results['消消乐点卡进暂存栏'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
