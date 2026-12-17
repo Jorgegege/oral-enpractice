@@ -621,8 +621,9 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       && deck.hard.len===36 && deck.hard.keys===12 && deck.hard.each3
       && deck.cfg1.n===6 && deck.cfg30.n===14 && deck.cfg30.par>deck.cfg1.par;
     // 抓大鹅式乱序：同词三张分散（平均散落>120、平均跨>1层），洗牌道具坐标合法且保持每词三张
-    results['消消乐同词三张随机分散（抓大鹅乱序）'] = deck.hard.avgSpread>120 && deck.hard.avgLayers>1.3
-      && deck.first.avgSpread>60;
+    // 可玩性版：同词三张落在相近层（平均跨层≤2，不再隔好几层），但仍横向散开、每局位置全变
+    results['消消乐同词三张落在相近层可凑齐'] = deck.hard.avgLayers<=2 && deck.hard.avgLayers>=1
+      && deck.hard.avgSpread>40 && deck.first.avgSpread>25;
     results['消消乐洗牌道具整体重排坐标且守恒'] = deck.shuffle.changed===true && deck.shuffle.inBounds===true && deck.shuffle.each3===true;
     results['消消乐金字塔分层且每局位置全变'] = deck.pyramid===true && deck.layoutsDiffer===true;
     // 点第 1 关开局
@@ -632,6 +633,14 @@ function waitFor(fn, timeout = 6000, interval = 50) {
       && window.eval('STACK.running')===true && window.eval('STACK.total')===6 && window.eval('STACK.levelIdx')===1;
     results['消消乐卡片带词义图标'] = document.querySelectorAll('#stackBoard .sk-card .sk-ico').length===18
       && window.eval('STACK.cards.every(function(c){return !!c.icon;})')===true;
+    // 💡 提示：点一次高亮若干可点卡，次数减 1
+    results['消消乐提示高亮可消组'] = window.eval(`(function(){
+      var before=Number(STACK.hintLeft)||0;
+      var btn=document.querySelector('#skHint'); if(!btn) return false;
+      btn.click();
+      var lit=document.querySelectorAll('#stackBoard .sk-card.hint').length;
+      return lit>0 && (Number(STACK.hintLeft)||0)===before-1;
+    })()`)===true;
     results['消消乐海滩战场与四道具'] = !!document.querySelector('.stack-play-sheet .beach-art')
       && document.querySelectorAll('#stackRoot .stack-tools button').length===4
       && !!document.querySelector('#skProgress') && /^\d+%$/.test(document.querySelector('#skProgress').textContent);
@@ -742,7 +751,8 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['消消乐30关地图仅首关解锁'] === true &&
     results['消消乐未解锁关卡不可进入'] === true &&
     results['消消乐牌堆每词三张且分层'] === true &&
-    results['消消乐同词三张随机分散（抓大鹅乱序）'] === true &&
+    results['消消乐同词三张落在相近层可凑齐'] === true &&
+    results['消消乐提示高亮可消组'] === true &&
     results['消消乐洗牌道具整体重排坐标且守恒'] === true &&
     results['消消乐金字塔分层且每局位置全变'] === true &&
     results['消消乐卡片带词义图标'] === true &&
