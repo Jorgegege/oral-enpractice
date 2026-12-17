@@ -137,6 +137,11 @@ function waitFor(fn, timeout = 6000, interval = 50) {
   results['今日新词卡带可爱图标'] = document.querySelectorAll('#view .word-card .wico').length === document.querySelectorAll('#view .word-card').length
     && window.eval('wordIcon("apple","n. 苹果")') === '🍎'
     && window.eval('wordIcon("the","art. 那")') === '📌';
+  const hub = document.querySelector('#wordStudyHub');
+  results['首页有显眼的单词学习中心'] = !!hub
+    && !!document.querySelector('#btnWordToday') && !!document.querySelector('#btnWordHelp')
+    && /单词学习/.test(hub.textContent) && /学了个学玩法/.test(hub.textContent)
+    && hub.contains(document.querySelector('#matchEntry')) && hub.contains(document.querySelector('#stackEntry'));
 
   const go = (h) => { window.location.hash = h; window.dispatchEvent(new window.Event('hashchange')); };
   go('#/library'); await sleep(80);
@@ -721,6 +726,7 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['情景卡可关闭'] === true &&
     results['关键词提取跳过虚词'] === true &&
     results['今日新词卡带可爱图标'] === true &&
+    results['首页有显眼的单词学习中心'] === true &&
     results['游戏音效开关存在且默认开启'] === true &&
     results['游戏音效可关闭'] === true &&
     results['离线准备面板存在'] === true &&
