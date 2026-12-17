@@ -490,31 +490,47 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['速配可关闭'] = !document.querySelector('#matchRoot').classList.contains('show');
   } catch (e) { results['主页有单词速配入口'] = false; errors.push('match game: ' + e.message); }
 
-  // 单词消消乐（抓大鹅式层叠三消）
+  // 单词消消乐（30 关闯关 · 抓大鹅式层叠三消）
   go('#/home'); await sleep(60);
   try {
     results['主页有单词消消乐入口'] = !!document.querySelector('#stackEntry')
       && !!document.querySelector('#btnStack')
+      && /30 关闯关/.test(document.querySelector('#stackEntry').textContent)
       && /层叠三消/.test(document.querySelector('#stackEntry').textContent);
     document.querySelector('#btnStack').click(); await sleep(60);
-    results['消消乐打开显示三档难度'] = document.querySelector('#stackRoot').classList.contains('show')
-      && !!document.querySelector('#stLv')
-      && document.querySelectorAll('#stLv button').length === 3;
+    const map = window.eval(`(function(){
+      return {show:document.querySelector('#stackRoot').classList.contains('show'),
+        chapters:document.querySelectorAll('#stChapters button').length,
+        levels:document.querySelectorAll('#stGrid .sl-lv').length,
+        unlocked:document.querySelectorAll('#stGrid .sl-lv:not(.locked)').length,
+        locked:document.querySelectorAll('#stGrid .sl-lv.locked').length,
+        hasNext:!!document.querySelector('#stGrid .sl-lv.next')};
+    })()`);
+    results['消消乐30关地图仅首关解锁'] = map.show && map.chapters===3 && map.levels===10
+      && map.unlocked===1 && map.locked===9 && map.hasNext;
+    // 锁定关卡点了也不进入
+    window.eval(`(function(){var b=document.querySelector('#stGrid .sl-lv.locked'); if(b) b.click();})()`);
+    await sleep(30);
+    results['消消乐未解锁关卡不可进入'] = window.eval('STACK.running')===false;
     const deck = window.eval(`(function(){
       if(!matchPool) matchPool=buildMatchPool();
-      var d=buildStackDeck('easy'); var cnt={}; d.forEach(function(c){cnt[c.key]=(cnt[c.key]||0)+1;});
-      var keys=Object.keys(cnt);
-      return {len:d.length, keys:keys.length, each3:keys.every(function(k){return cnt[k]===3;}),
-        faces:d.every(function(c){return c.face==='en'||c.face==='zh';}),
-        layered:d.some(function(c){return c.layer>0;})};
+      function stat(n){
+        var d=buildStackDeck(n), cnt={}; d.forEach(function(c){cnt[c.key]=(cnt[c.key]||0)+1;});
+        var keys=Object.keys(cnt);
+        return {len:d.length, keys:keys.length, each3:keys.every(function(k){return cnt[k]===3;}),
+          faces:d.every(function(c){return c.face==='en'||c.face==='zh';}),
+          layered:d.some(function(c){return c.layer>0;})};
+      }
+      return {first:stat(1), hard:stat(21), cfg1:stackLevelCfg(1), cfg30:stackLevelCfg(30)};
     })()`);
-    results['消消乐牌堆每词三张且分层'] = deck.len===18 && deck.keys===6 && deck.each3 && deck.faces && deck.layered;
-    // 选轻松档开局
-    document.querySelector('#stLv button[data-v="easy"]').click();
-    document.querySelector('#stStart').click(); await sleep(60);
+    results['消消乐牌堆每词三张且分层'] = deck.first.len===18 && deck.first.keys===6 && deck.first.each3 && deck.first.faces && deck.first.layered
+      && deck.hard.len===36 && deck.hard.keys===12 && deck.hard.each3
+      && deck.cfg1.n===6 && deck.cfg30.n===14 && deck.cfg30.par>deck.cfg1.par;
+    // 点第 1 关开局
+    window.eval(`document.querySelector('#stGrid .sl-lv[data-i="1"]').click()`); await sleep(60);
     results['消消乐开局渲染18张且有可点卡'] = document.querySelectorAll('#stackBoard .sk-card').length===18
       && document.querySelectorAll('#stackBoard .sk-card.clickable').length>0
-      && window.eval('STACK.running')===true && window.eval('STACK.total')===6;
+      && window.eval('STACK.running')===true && window.eval('STACK.total')===6 && window.eval('STACK.levelIdx')===1;
     // 点一张可点卡进暂存栏
     window.eval(`(function(){var c=STACK.cards.find(function(x){return !x.taken&&!stackBlocked(x);});stackTake(c.id);})()`);
     await sleep(30);
@@ -545,13 +561,18 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     window.eval('stackEnd(false)'); await sleep(40);
     results['消消乐失败结算显示'] = window.eval('STACK.running')===false
       && /暂存栏满了/.test(document.querySelector('#stackRoot').textContent);
-    // 再来一局 → 通关结算 + 最高分
+    // 再来一局 → 通关结算 + 星级/解锁/最高分
     const ag=document.querySelector('#stAgain'); if(ag){ ag.click(); await sleep(40); }
-    window.eval('stackBegin()'); await sleep(30);
+    window.eval('stackBegin(1)'); await sleep(30);
     window.eval('stackEnd(true)'); await sleep(40);
+    results['消消乐通关写入星级并解锁下一关'] = window.eval('Number(store.stackLevels[1]&&store.stackLevels[1].stars||0)')>=1
+      && window.eval('Number(store.stackUnlocked||1)')>=2
+      && !!document.querySelector('.so-stars') && !!document.querySelector('#stNext');
     results['消消乐通关写入最高分'] = window.eval('Number(store.stackBest||0)')>0
       && !!document.querySelector('#stackRoot .stack-setup');
-    const sc2=document.querySelector('#stClose2'); if(sc2){ sc2.click(); await sleep(30); }
+    const nx=document.querySelector('#stNext'); if(nx){ nx.click(); await sleep(40); }
+    results['消消乐下一关按钮可进入第2关'] = window.eval('STACK.levelIdx')===2 && window.eval('STACK.running')===true;
+    const cl=document.querySelector('#stClose'); if(cl){ cl.click(); await sleep(30); }
     results['消消乐可关闭'] = !document.querySelector('#stackRoot').classList.contains('show');
   } catch (e) { results['主页有单词消消乐入口'] = false; errors.push('stack game: ' + e.message); }
   // 复习页不再有速配入口
@@ -583,9 +604,14 @@ function waitFor(fn, timeout = 6000, interval = 50) {
     results['速配配对正确加分并消除'] === true &&
     results['速配倒计时结束显示成绩'] === true &&
     results['主页有单词消消乐入口'] === true &&
+    results['消消乐30关地图仅首关解锁'] === true &&
+    results['消消乐未解锁关卡不可进入'] === true &&
     results['消消乐牌堆每词三张且分层'] === true &&
     results['消消乐凑三张消除并计分'] === true &&
-    results['消消乐通关写入最高分'] === true;
+    results['消消乐通关写入星级并解锁下一关'] === true &&
+    results['消消乐下一关按钮可进入第2关'] === true &&
+    results['消消乐通关写入最高分'] === true &&
+    results['消消乐可关闭'] === true;
   console.log('\n总体: ' + (pass ? '✅ PASS' : '❌ FAIL'));
   window.close();
   process.exit(pass ? 0 : 1);
