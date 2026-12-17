@@ -79,11 +79,19 @@ async function staleWhileRevalidate(req) {
   return res || Response.error();
 }
 
+// 推理引擎的 JS 库从 CDN 加载，缓存下来以保证离线时 worker 能启动（模型本身仍由 transformers.js 缓存）
+function isEngineCdn(url) {
+  return /^https:\/\/(esm\.sh|cdn\.jsdelivr\.net)\//.test(url.href) && /transformers|kokoro/.test(url.href);
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (!isOurOrigin(url)) return;                       // 跨域：在线音源 / 模型下载，交给浏览器与 transformers.js
+  if (!isOurOrigin(url)) {
+    if (isEngineCdn(url)) e.respondWith(staleWhileRevalidate(req));
+    return;                                           // 其余跨域（在线音源 / hf-mirror 模型）交给浏览器与 transformers.js
+  }
   if (/\/(data)\/.*\.json(\?|$)/.test(url.pathname + url.search) || /\/today-.*\.json/.test(url.pathname)) {
     e.respondWith(networkFirst(req, 3500));
     return;
